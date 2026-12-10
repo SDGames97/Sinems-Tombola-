@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Lostrommel" />
-  <meta name="theme-color" content="#fdf6ec" />
+  <meta name="theme-color" content="#fffaf3" />
 
   <!-- App-Icon für iOS Home-Bildschirm -->
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23fef3c7'/><stop offset='100%' stop-color='%23fde68a'/></linearGradient></defs><rect width='180' height='180' rx='40' fill='url(%23g)'/><circle cx='90' cy='90' r='55' fill='none' stroke='%23d97706' stroke-width='8'/><text x='90' y='108' font-size='56' text-anchor='middle'>🎟️</text></svg>" />
@@ -27,7 +27,6 @@
       --wood-dark: #5c3a2e;
       --text-main: #2d231e;
       --text-muted: #78665c;
-      --accent-rose: #e11d48;
       --accent-gold: #d97706;
     }
 
@@ -39,17 +38,24 @@
       user-select: none;
     }
 
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background: linear-gradient(165deg, var(--bg-top) 0%, #faeede 50%, var(--bg-bottom) 100%);
       color: var(--text-main);
-      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: env(safe-area-inset-top, 18px) 20px env(safe-area-inset-bottom, 24px);
-      overflow-x: hidden;
-      position: relative;
+      padding: calc(env(safe-area-inset-top, 16px) + 10px) 20px calc(env(safe-area-inset-bottom, 20px) + 12px);
     }
 
     #confetti-canvas {
@@ -64,68 +70,16 @@
     /* Header */
     header {
       text-align: center;
-      padding-top: 8px;
+      padding-top: 6px;
       z-index: 2;
+      flex-shrink: 0;
     }
 
     h1 {
-      font-size: 1.65rem;
+      font-size: 1.75rem;
       font-weight: 800;
       letter-spacing: -0.4px;
       color: var(--text-main);
-    }
-
-    .subtitle {
-      margin-top: 4px;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .subtitle strong {
-      color: var(--accent-gold);
-      font-weight: 700;
-    }
-
-    /* Status-Banner */
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 10px;
-      padding: 8px 15px;
-      border-radius: 99px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(217, 155, 38, 0.35);
-      box-shadow: 0 4px 12px rgba(92, 58, 46, 0.08);
-      color: var(--text-main);
-      transition: transform 0.2s ease;
-    }
-
-    .status-pill.ready {
-      background: #ecfdf5;
-      border-color: #6ee7b7;
-      color: #065f46;
-    }
-
-    .status-pill.locked {
-      background: #fff1f2;
-      border-color: #fda4af;
-      color: #9f1239;
-    }
-
-    @keyframes shakePill {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
-    }
-
-    .shake {
-      animation: shakePill 0.35s ease;
     }
 
     /* Realistische 3D Lostrommel Bühne */
@@ -136,7 +90,7 @@
       align-items: center;
       justify-content: center;
       flex: 1;
-      margin: 12px 0;
+      min-height: 0;
     }
 
     .drum-assembly {
@@ -252,7 +206,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.3s ease;
     }
 
     .paper-lot::after {
@@ -342,6 +295,7 @@
       max-width: 370px;
       margin: 0 auto;
       z-index: 2;
+      flex-shrink: 0;
     }
 
     .btn-spin {
@@ -354,38 +308,27 @@
       padding: 16px 20px;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(217, 119, 6, 0.32), inset 0 1px 1px rgba(255,255,255,0.4);
-      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+      transition: transform 0.15s ease;
     }
 
     .btn-spin:active {
       transform: scale(0.97);
     }
 
-    .btn-spin.is-locked {
-      background: #cbd5e1;
-      color: #475569;
-      box-shadow: none;
-    }
-
-    .secondary-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-sec {
-      flex: 1;
+    .btn-history {
+      width: 100%;
       background: var(--card-bg);
       color: var(--text-main);
       border: 1px solid rgba(154, 103, 8, 0.22);
-      border-radius: 13px;
-      padding: 12px 10px;
-      font-size: 0.86rem;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(92, 58, 46, 0.06);
     }
 
-    .btn-sec:active {
+    .btn-history:active {
       background: #fff;
     }
 
@@ -504,7 +447,7 @@
       color: var(--text-main);
       width: 100%;
       max-width: 370px;
-      max-height: 78dvh;
+      max-height: 75dvh;
       border-radius: 24px;
       padding: 22px;
       display: flex;
@@ -527,17 +470,19 @@
       font-weight: 800;
     }
 
-    .history-count {
-      font-size: 0.85rem;
+    .btn-clear-history {
+      background: transparent;
+      border: none;
+      color: #be123c;
+      font-size: 0.8rem;
       font-weight: 700;
-      color: var(--accent-gold);
-      background: #fef3c7;
-      padding: 4px 10px;
-      border-radius: 99px;
+      cursor: pointer;
     }
 
     .history-list {
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -606,6 +551,7 @@
       border-radius: 14px;
       padding: 13px;
       cursor: pointer;
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -615,8 +561,6 @@
 
   <header>
     <h1>🎟️ Unsere Lostrommel</h1>
-    <p class="subtitle">Noch <strong id="remaining-count">14</strong> von 14 Gutscheinen in der Trommel</p>
-    <div class="status-pill" id="status-pill">Prüfe Ziehung...</div>
   </header>
 
   <main class="stage">
@@ -641,10 +585,7 @@
 
   <section class="controls">
     <button type="button" class="btn-spin" id="spin-btn">🎡 Kurbel drehen & Los ziehen</button>
-    <div class="secondary-row">
-      <button type="button" class="btn-sec" id="history-btn">📜 Verlauf (<span id="drawn-count">0</span>)</button>
-      <button type="button" class="btn-sec" id="reset-btn">🔄 Neu füllen</button>
-    </div>
+    <button type="button" class="btn-history" id="history-btn">📜 Verlauf (<span id="drawn-count">0</span>)</button>
   </section>
 
   <!-- Gewinn-Modal -->
@@ -655,10 +596,10 @@
       <div class="voucher-title" id="voucher-title">Gutschein</div>
       <div class="voucher-time" id="voucher-time">Gezogen am ...</div>
 
-      <button type="button" class="btn-keep" id="keep-btn">✅ Behalten & einlösen</button>
+      <button type="button" class="btn-keep" id="keep-btn">✅ Behalten & Los zurücklegen</button>
       <button type="button" class="btn-reroll" id="reroll-btn">
         🔄 Neu ziehen (1 Woche Sperre)
-        <span>Legt dieses Los zurück – dafür wird nächste Woche pausiert</span>
+        <span>Dafür nächste Woche pausieren</span>
       </button>
     </div>
   </div>
@@ -668,7 +609,7 @@
     <div class="history-card">
       <div class="history-header">
         <h2>📜 Ziehungs-Verlauf</h2>
-        <span class="history-count" id="history-badge">0 / 14</span>
+        <button type="button" class="btn-clear-history" id="clear-history-btn">Löschen</button>
       </div>
       <div class="history-list" id="history-list"></div>
       <button type="button" class="btn-close" id="close-history-btn">Schließen</button>
@@ -693,22 +634,16 @@
       { title: "Deeptalk", icon: "🌙" }
     ];
 
-    const STORAGE_KEY = "sinem_tombola_state_v3";
+    const STORAGE_KEY = "sinem_tombola_history_v4";
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-      history: [],
-      lockedUntilMondayMs: 0
-    };
-
+    let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     let isSpinning = false;
-    let currentPendingDraw = null;
+    let lastPickedIndex = null;
 
     const drumAssembly = document.getElementById("drum-assembly");
     const ticketsContainer = document.getElementById("tickets-container");
     const spinBtn = document.getElementById("spin-btn");
-    const remainingCountEl = document.getElementById("remaining-count");
     const drawnCountEl = document.getElementById("drawn-count");
-    const statusPill = document.getElementById("status-pill");
 
     const resultModal = document.getElementById("result-modal");
     const voucherIconEl = document.getElementById("voucher-icon");
@@ -720,38 +655,18 @@
     const historyBtn = document.getElementById("history-btn");
     const historyModal = document.getElementById("history-modal");
     const historyList = document.getElementById("history-list");
-    const historyBadge = document.getElementById("history-badge");
     const closeHistoryBtn = document.getElementById("close-history-btn");
-    const resetBtn = document.getElementById("reset-btn");
+    const clearHistoryBtn = document.getElementById("clear-history-btn");
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+    // Verhindert jegliches Verschieben / Scrollen des Hauptfensters auf iOS
+    document.addEventListener("touchmove", (e) => {
+      if (!e.target.closest(".history-list")) {
+        e.preventDefault();
+      }
+    }, { passive: false });
 
-    function getUpcomingMondayMidnight(extraWeeks = 0) {
-      const now = new Date();
-      const day = now.getDay();
-      const daysUntilNextMonday = day === 0 ? 1 : (8 - day);
-      const target = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate() + daysUntilNextMonday + extraWeeks * 7,
-        0, 0, 0, 0
-      );
-      return target.getTime();
-    }
-
-    function isWeekendWindow() {
-      const day = new Date().getDay();
-      return day === 5 || day === 6 || day === 0;
-    }
-
-    function getNextFridayText() {
-      const now = new Date();
-      const day = now.getDay();
-      const daysToFri = (5 - day + 7) % 7 || 7;
-      const fri = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToFri);
-      return fri.toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit" });
+    function saveHistory() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
     }
 
     function formatDateTime(ts) {
@@ -765,56 +680,6 @@
         hour: "2-digit",
         minute: "2-digit"
       }) + " Uhr";
-    }
-
-    function formatShortDate(ts) {
-      return new Date(ts).toLocaleDateString("de-DE", {
-        weekday: "long",
-        day: "2-digit",
-        month: "2-digit"
-      });
-    }
-
-    function getDrawEligibility() {
-      const drawnIndices = state.history.map(h => h.index);
-      if (drawnIndices.length >= ALL_VOUCHERS.length) {
-        return {
-          allowed: false,
-          reason: "Alle 14 Lose wurden gezogen! 🎉",
-          alertMsg: "Es sind keine Lose mehr in der Trommel. Tippe auf 'Neu füllen', um von vorne zu starten.",
-          pillClass: "ready"
-        };
-      }
-
-      const now = Date.now();
-      if (now < state.lockedUntilMondayMs) {
-        const unlockMonday = new Date(state.lockedUntilMondayMs);
-        const nextFriday = new Date(unlockMonday.getTime() + 4 * 24 * 60 * 60 * 1000);
-        const dateStr = formatShortDate(nextFriday.getTime());
-        return {
-          allowed: false,
-          reason: `⏳ Gesperrt bis ${dateStr}`,
-          alertMsg: `Du hast dein Los schon gezogen! Die nächste Ziehung ist wieder ab ${dateStr} möglich.`,
-          pillClass: "locked"
-        };
-      }
-
-      if (!isWeekendWindow()) {
-        const nextFri = getNextFridayText();
-        return {
-          allowed: false,
-          reason: `📅 Ziehung erst ab ${nextFri} (Fr–So)`,
-          alertMsg: `Ziehungen sind nur zwischen Freitag und Sonntag möglich. Nächster Start: ${nextFri}!`,
-          pillClass: "locked"
-        };
-      }
-
-      return {
-        allowed: true,
-        reason: "✨ Wochenend-Ziehung geöffnet (Fr – So)",
-        alertMsg: "",
-        pillClass: "ready"
-      };
     }
 
     function playTickSound() {
@@ -910,34 +775,17 @@
       animate();
     }
 
-    function renderUI() {
-      const drawnIndices = state.history.map(h => h.index);
-      const remaining = ALL_VOUCHERS.length - drawnIndices.length;
+    function renderDrum() {
+      drawnCountEl.textContent = history.length;
 
-      remainingCountEl.textContent = remaining;
-      drawnCountEl.textContent = drawnIndices.length;
-
-      const eligibility = getDrawEligibility();
-      statusPill.textContent = eligibility.reason;
-      statusPill.className = "status-pill " + eligibility.pillClass;
-
-      if (remaining === 0) {
-        spinBtn.textContent = "Alle Lose gezogen 🎉";
-        spinBtn.classList.add("is-locked");
-      } else if (!eligibility.allowed) {
-        spinBtn.textContent = "🔒 Aktuell gesperrt";
-        spinBtn.classList.add("is-locked");
-      } else {
-        spinBtn.textContent = "🎡 Kurbel drehen & Los ziehen";
-        spinBtn.classList.remove("is-locked");
-      }
-
+      // Immer alle 14 Lose in der Trommel anzeigen
       ticketsContainer.innerHTML = "";
       const styles = ["lot-cream", "lot-rose", "lot-gold"];
-      for (let i = 0; i < remaining; i++) {
+      const total = ALL_VOUCHERS.length;
+      for (let i = 0; i < total; i++) {
         const lot = document.createElement("div");
         lot.className = `paper-lot ${styles[i % styles.length]}`;
-        const angle = (i / Math.max(remaining, 1)) * Math.PI;
+        const angle = (i / total) * Math.PI;
         const radius = 32 + (i % 3) * 19;
         const x = 76 + Math.cos(angle) * radius;
         const y = 96 + Math.sin(angle) * (radius * 0.65);
@@ -949,30 +797,8 @@
       }
     }
 
-    function handleSpinClick() {
-      if (isSpinning) return;
-
-      const eligibility = getDrawEligibility();
-      if (!eligibility.allowed) {
-        statusPill.classList.remove("shake");
-        void statusPill.offsetWidth;
-        statusPill.classList.add("shake");
-        alert(eligibility.alertMsg);
-        return;
-      }
-
-      performDraw(false);
-    }
-
     function performDraw(isReroll = false) {
       if (isSpinning) return;
-
-      const drawnIndices = state.history.map(h => h.index);
-      const availableIndices = ALL_VOUCHERS
-        .map((_, idx) => idx)
-        .filter(idx => !drawnIndices.includes(idx));
-
-      if (availableIndices.length === 0) return;
 
       isSpinning = true;
       resultModal.classList.remove("active");
@@ -988,62 +814,51 @@
       setTimeout(() => {
         drumAssembly.classList.remove("spinning");
 
-        let pool = availableIndices;
-        if (isReroll && currentPendingDraw && availableIndices.length > 1) {
-          pool = availableIndices.filter(idx => idx !== currentPendingDraw.index);
+        // Alle 14 Lose sind immer im Topf (bei Neu ziehen nicht zweimal direkt hintereinander dasselbe)
+        let pool = ALL_VOUCHERS.map((_, idx) => idx);
+        if (isReroll && lastPickedIndex !== null && pool.length > 1) {
+          pool = pool.filter(idx => idx !== lastPickedIndex);
         }
 
         const pickedIndex = pool[Math.floor(Math.random() * pool.length)];
         const nowTs = Date.now();
+        lastPickedIndex = pickedIndex;
 
-        const entry = {
+        history.push({
           index: pickedIndex,
           timestamp: nowTs,
           rerolled: isReroll
-        };
-
-        state.history.push(entry);
-        state.lockedUntilMondayMs = getUpcomingMondayMidnight(isReroll ? 1 : 0);
-        saveState();
-
-        currentPendingDraw = entry;
+        });
+        saveHistory();
 
         const voucher = ALL_VOUCHERS[pickedIndex];
         voucherIconEl.textContent = voucher.icon;
         voucherTitleEl.textContent = voucher.title;
         voucherTimeEl.textContent = "Gezogen am " + formatDateTime(nowTs);
 
-        if (!isReroll && availableIndices.length > 1) {
-          rerollBtn.style.display = "block";
-        } else {
-          rerollBtn.style.display = "none";
-        }
+        rerollBtn.style.display = isReroll ? "none" : "block";
 
         playFanfareSound();
         launchConfetti();
-        renderUI();
+        renderDrum();
         resultModal.classList.add("active");
         isSpinning = false;
       }, 1950);
     }
 
     function handleReroll() {
-      if (!currentPendingDraw || isSpinning) return;
-      if (!confirm("Dieses Los zurücklegen und neu ziehen?\n\nDafür wirst du 1 Woche gesperrt (nächstes Wochenende wird übersprungen).")) {
-        return;
-      }
-      state.history.pop();
-      saveState();
-      renderUI();
+      if (isSpinning) return;
+      // Vorheriges Los aus dem Verlauf ersetzen und neu ziehen
+      history.pop();
+      saveHistory();
       performDraw(true);
     }
 
     function openHistory() {
-      historyBadge.textContent = `${state.history.length} / ${ALL_VOUCHERS.length}`;
-      if (state.history.length === 0) {
-        historyList.innerHTML = `<div class="empty-msg">Noch keine Lose gezogen.<br>Dreh am Wochenende an der Kurbel!</div>`;
+      if (history.length === 0) {
+        historyList.innerHTML = `<div class="empty-msg">Noch keine Lose gezogen.<br>Dreh an der Kurbel!</div>`;
       } else {
-        historyList.innerHTML = state.history
+        historyList.innerHTML = history
           .slice()
           .reverse()
           .map(entry => {
@@ -1064,30 +879,24 @@
       historyModal.classList.add("active");
     }
 
-    function resetAll() {
-      if (state.history.length === 0 && state.lockedUntilMondayMs === 0) {
-        alert("Die Lostrommel ist bereits voll (alle 14 Lose sind drin).");
-        return;
-      }
-      if (confirm("Alle 14 Lose wieder zurück in die Trommel legen und den Verlauf löschen?")) {
-        state = { history: [], lockedUntilMondayMs: 0 };
-        currentPendingDraw = null;
-        saveState();
-        renderUI();
+    function clearHistory() {
+      if (history.length === 0) return;
+      if (confirm("Kompletten Ziehungs-Verlauf löschen?")) {
+        history = [];
+        saveHistory();
+        renderDrum();
+        openHistory();
       }
     }
 
-    spinBtn.addEventListener("click", handleSpinClick);
-    keepBtn.addEventListener("click", () => {
-      currentPendingDraw = null;
-      resultModal.classList.remove("active");
-    });
+    spinBtn.addEventListener("click", () => performDraw(false));
+    keepBtn.addEventListener("click", () => resultModal.classList.remove("active"));
     rerollBtn.addEventListener("click", handleReroll);
     historyBtn.addEventListener("click", openHistory);
     closeHistoryBtn.addEventListener("click", () => historyModal.classList.remove("active"));
-    resetBtn.addEventListener("click", resetAll);
+    clearHistoryBtn.addEventListener("click", clearHistory);
 
-    renderUI();
+    renderDrum();
   </script>
 </body>
 </html>
