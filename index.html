@@ -6,25 +6,29 @@
   
   <!-- iOS WebApp Einstellungen -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Lostrommel" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#fdf6ec" />
 
-  <!-- App-Icon (als SVG Data-URI für den iOS Home-Bildschirm) -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%231e293b'/><circle cx='90' cy='90' r='55' fill='none' stroke='%23f59e0b' stroke-width='8'/><text x='90' y='105' font-size='55' text-anchor='middle' fill='%23fbbf24'>🎟️</text></svg>" />
+  <!-- App-Icon für iOS Home-Bildschirm -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23fef3c7'/><stop offset='100%' stop-color='%23fde68a'/></linearGradient></defs><rect width='180' height='180' rx='40' fill='url(%23g)'/><circle cx='90' cy='90' r='55' fill='none' stroke='%23d97706' stroke-width='8'/><text x='90' y='108' font-size='56' text-anchor='middle'>🎟️</text></svg>" />
 
   <title>Unsere Gutschein-Lostrommel</title>
 
   <style>
     :root {
-      --bg-dark: #0f172a;
-      --bg-card: #1e293b;
-      --gold: #f59e0b;
-      --gold-light: #fcd34d;
-      --gold-dark: #b45309;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #ec4899;
+      --bg-top: #fffaf3;
+      --bg-bottom: #f6e6d5;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --brass-light: #f6d365;
+      --brass-mid: #d99b26;
+      --brass-dark: #9a6708;
+      --wood-light: #8d5b4c;
+      --wood-dark: #5c3a2e;
+      --text-main: #2d231e;
+      --text-muted: #78665c;
+      --accent-rose: #e11d48;
+      --accent-gold: #d97706;
     }
 
     * {
@@ -37,274 +41,384 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      background: linear-gradient(165deg, var(--bg-top) 0%, #faeede 50%, var(--bg-bottom) 100%);
       color: var(--text-main);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: env(safe-area-inset-top, 20px) 20px env(safe-area-inset-bottom, 24px);
+      padding: env(safe-area-inset-top, 18px) 20px env(safe-area-inset-bottom, 22px);
       overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Konfetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
     }
 
     /* Header */
     header {
       text-align: center;
-      padding-top: 12px;
+      padding-top: 8px;
+      z-index: 2;
     }
 
     h1 {
-      font-size: 1.55rem;
+      font-size: 1.65rem;
       font-weight: 800;
-      letter-spacing: -0.5px;
-      background: linear-gradient(135deg, #fff 20%, var(--gold-light) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.4px;
+      color: var(--text-main);
     }
 
-    .counter {
-      margin-top: 6px;
+    .subtitle {
+      margin-top: 4px;
       font-size: 0.9rem;
       color: var(--text-muted);
       font-weight: 500;
     }
 
-    .counter span {
-      color: var(--gold-light);
+    .subtitle strong {
+      color: var(--accent-gold);
       font-weight: 700;
     }
 
-    /* Lostrommel Bühne */
+    /* Status-Banner (Wochenend-Regel) */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(217, 155, 38, 0.35);
+      box-shadow: 0 4px 12px rgba(92, 58, 46, 0.08);
+      color: var(--text-main);
+    }
+
+    .status-pill.ready {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .status-pill.locked {
+      background: #fff1f2;
+      border-color: #fda4af;
+      color: #9f1239;
+    }
+
+    /* Realistische 3D Lostrommel Bühne */
     .stage {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin: 10px 0;
       flex: 1;
+      margin: 12px 0;
     }
 
-    .drum-wrapper {
+    .drum-assembly {
       position: relative;
-      width: 250px;
-      height: 250px;
+      width: 280px;
+      height: 270px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* Standfuß */
-    .stand {
+    /* Bodenschatten */
+    .floor-shadow {
       position: absolute;
-      bottom: -14px;
-      width: 180px;
-      height: 24px;
-      background: linear-gradient(180deg, #475569, #1e293b);
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-      z-index: 1;
+      bottom: 4px;
+      width: 220px;
+      height: 22px;
+      background: radial-gradient(ellipse at center, rgba(92, 58, 46, 0.28) 0%, rgba(92, 58, 46, 0) 75%);
+      border-radius: 50%;
+      z-index: 0;
     }
 
-    .stand::before, .stand::after {
+    /* Edler Holz-Standfuß */
+    .wood-base {
+      position: absolute;
+      bottom: 12px;
+      width: 196px;
+      height: 22px;
+      background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
+      border-radius: 8px 8px 12px 12px;
+      box-shadow: 0 6px 14px rgba(45, 35, 30, 0.25), inset 0 2px 2px rgba(255,255,255,0.25);
+      z-index: 2;
+    }
+
+    .wood-base::before {
       content: "";
       position: absolute;
-      bottom: 18px;
-      width: 12px;
-      height: 125px;
-      background: linear-gradient(90deg, #64748b, #334155);
-      border-radius: 6px;
+      top: -6px;
+      left: 14px;
+      right: 14px;
+      height: 6px;
+      background: var(--wood-dark);
+      border-radius: 4px 4px 0 0;
     }
 
-    .stand::before { left: 16px; transform: rotate(-8deg); }
-    .stand::after { right: 16px; transform: rotate(8deg); }
+    /* Messing-Stützen links & rechts */
+    .pillar {
+      position: absolute;
+      bottom: 30px;
+      width: 12px;
+      height: 132px;
+      background: linear-gradient(90deg, var(--brass-dark), var(--brass-light), var(--brass-dark));
+      border-radius: 6px;
+      z-index: 1;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
 
-    /* Trommelkörper */
+    .pillar.left { left: 32px; transform: rotate(-7deg); }
+    .pillar.right { right: 32px; transform: rotate(7deg); }
+
+    /* Acryl-Messing-Trommel */
     .drum {
       position: relative;
-      width: 210px;
-      height: 210px;
+      width: 216px;
+      height: 216px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 60%, rgba(15, 23, 42, 0.7));
-      border: 6px solid var(--gold);
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.25) 38%, rgba(246, 211, 101, 0.15) 75%, rgba(154, 103, 8, 0.25) 100%);
+      border: 8px solid var(--brass-mid);
       box-shadow:
-        inset 0 0 25px rgba(245, 158, 11, 0.25),
-        0 15px 35px rgba(0, 0, 0, 0.5);
-      z-index: 2;
+        inset 0 0 0 3px var(--brass-light),
+        inset 0 12px 24px rgba(255, 255, 255, 0.7),
+        inset 0 -16px 26px rgba(154, 103, 8, 0.25),
+        0 16px 32px rgba(92, 58, 46, 0.22);
+      z-index: 3;
       overflow: hidden;
-      transition: transform 0.2s ease;
     }
 
-    /* Gitterstreben der Trommel */
-    .drum-bars {
+    /* Messing-Speichen & Klappe */
+    .drum-cage {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 28px,
-        rgba(245, 158, 11, 0.15) 29px,
-        rgba(245, 158, 11, 0.15) 31px
-      );
+      background:
+        linear-gradient(0deg, transparent 48%, rgba(217, 155, 38, 0.35) 49.5%, rgba(217, 155, 38, 0.35) 50.5%, transparent 52%),
+        linear-gradient(90deg, transparent 48%, rgba(217, 155, 38, 0.35) 49.5%, rgba(217, 155, 38, 0.35) 50.5%, transparent 52%),
+        linear-gradient(45deg, transparent 48.5%, rgba(217, 155, 38, 0.22) 49.7%, rgba(217, 155, 38, 0.22) 50.3%, transparent 51.5%),
+        linear-gradient(-45deg, transparent 48.5%, rgba(217, 155, 38, 0.22) 49.7%, rgba(217, 155, 38, 0.22) 50.3%, transparent 51.5%);
       pointer-events: none;
     }
 
-    /* Lose in der Trommel */
+    /* Glas-Glanzlicht */
+    .glass-glare {
+      position: absolute;
+      top: 14px;
+      left: 26px;
+      width: 95px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0));
+      transform: rotate(-28deg);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Gefaltete Papierlose in der Trommel */
     .tickets-container {
       position: absolute;
       inset: 14px;
       border-radius: 50%;
+      z-index: 2;
     }
 
-    .mini-ticket {
+    .paper-lot {
       position: absolute;
-      width: 34px;
-      height: 18px;
-      background: linear-gradient(135deg, #fef3c7, #fde68a);
-      border: 1px solid #d97706;
+      width: 36px;
+      height: 19px;
       border-radius: 4px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      box-shadow: 0 3px 6px rgba(45, 35, 30, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       transition: transform 0.3s ease;
     }
 
-    /* Kurbel rechts */
+    /* Falz-Linie auf dem Los */
+    .paper-lot::after {
+      content: "";
+      width: 80%;
+      height: 2px;
+      background: rgba(0, 0, 0, 0.12);
+      border-radius: 2px;
+    }
+
+    .lot-cream { background: linear-gradient(135deg, #fffdf7, #f5e6c8); border: 1px solid #d6bc8b; }
+    .lot-rose  { background: linear-gradient(135deg, #ffe4e6, #fecdd3); border: 1px solid #fda4af; }
+    .lot-gold  { background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b; }
+
+    /* Mittelachse & Kurbel */
+    .center-axle {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff6d1, var(--brass-mid) 60%, var(--brass-dark));
+      border: 2px solid var(--brass-dark);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      z-index: 6;
+    }
+
     .crank-arm {
       position: absolute;
-      right: -12px;
+      right: -6px;
       top: 50%;
-      width: 48px;
-      height: 10px;
-      background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
-      border-radius: 5px;
+      width: 54px;
+      height: 11px;
+      background: linear-gradient(180deg, var(--brass-light), var(--brass-mid), var(--brass-dark));
+      border-radius: 6px;
       transform-origin: left center;
       transform: translateY(-50%);
-      z-index: 4;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
-    }
-
-    .crank-handle {
-      position: absolute;
-      right: -6px;
-      top: -10px;
-      width: 18px;
-      height: 30px;
-      background: linear-gradient(90deg, #ef4444, #b91c1c);
-      border-radius: 9px;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.5);
-    }
-
-    .hub {
-      position: absolute;
-      width: 28px;
-      height: 28px;
-      background: radial-gradient(circle, var(--gold-light), var(--gold-dark));
-      border-radius: 50%;
       z-index: 5;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+    }
+
+    .crank-knob {
+      position: absolute;
+      right: -8px;
+      top: -12px;
+      width: 20px;
+      height: 34px;
+      background: linear-gradient(90deg, var(--wood-dark), var(--wood-light), var(--wood-dark));
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
     }
 
     /* Dreh-Animationen */
     @keyframes spinDrum {
-      0% { transform: rotate(0deg); }
+      0%   { transform: rotate(0deg); }
       100% { transform: rotate(1080deg); }
     }
 
     @keyframes spinCrank {
-      0% { transform: translateY(-50%) rotate(0deg); }
+      0%   { transform: translateY(-50%) rotate(0deg); }
       100% { transform: translateY(-50%) rotate(1080deg); }
     }
 
-    @keyframes tumbleTicket {
+    @keyframes tumbleLot {
       0%   { transform: translate(0, 0) rotate(0deg); }
-      25%  { transform: translate(25px, -35px) rotate(120deg); }
-      50%  { transform: translate(-30px, -15px) rotate(240deg); }
-      75%  { transform: translate(15px, 30px) rotate(310deg); }
+      25%  { transform: translate(28px, -42px) rotate(135deg); }
+      50%  { transform: translate(-34px, -18px) rotate(245deg); }
+      75%  { transform: translate(18px, 32px) rotate(320deg); }
       100% { transform: translate(0, 0) rotate(360deg); }
     }
 
     .spinning .drum {
-      animation: spinDrum 1.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+      animation: spinDrum 1.9s cubic-bezier(0.22, 0.85, 0.3, 1);
     }
 
     .spinning .crank-arm {
-      animation: spinCrank 1.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+      animation: spinCrank 1.9s cubic-bezier(0.22, 0.85, 0.3, 1);
     }
 
-    .spinning .mini-ticket {
-      animation: tumbleTicket 0.6s linear infinite;
+    .spinning .paper-lot {
+      animation: tumbleLot 0.55s linear infinite;
     }
 
-    /* Buttons */
+    /* Steuerungs-Bereich */
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
-      max-width: 360px;
+      max-width: 370px;
       margin: 0 auto;
+      z-index: 2;
     }
 
     .btn-spin {
-      background: linear-gradient(135deg, var(--gold), #d97706);
-      color: #0f172a;
-      font-size: 1.15rem;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      font-size: 1.12rem;
       font-weight: 800;
       border: none;
       border-radius: 16px;
-      padding: 16px 24px;
+      padding: 16px 20px;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.32), inset 0 1px 1px rgba(255,255,255,0.4);
       transition: transform 0.15s ease, opacity 0.2s ease;
     }
 
-    .btn-spin:active {
-      transform: scale(0.96);
+    .btn-spin:active:not(:disabled) {
+      transform: scale(0.97);
     }
 
     .btn-spin:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+      background: #cbd5e1;
+      color: #64748b;
       box-shadow: none;
+      cursor: not-allowed;
     }
 
-    .secondary-actions {
+    .secondary-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .btn-secondary {
+    .btn-sec {
       flex: 1;
-      background: rgba(255, 255, 255, 0.07);
+      background: var(--card-bg);
       color: var(--text-main);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      border: 1px solid rgba(154, 103, 8, 0.22);
+      border-radius: 13px;
+      padding: 12px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s;
+      box-shadow: 0 3px 10px rgba(92, 58, 46, 0.06);
+      transition: background 0.15s;
     }
 
-    .btn-secondary:active {
-      background: rgba(255, 255, 255, 0.15);
+    .btn-sec:active {
+      background: #fff;
     }
 
-    /* gezogenes Los Modal */
+    .test-bar {
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .btn-test {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      text-decoration: underline;
+      cursor: pointer;
+      opacity: 0.75;
+    }
+
+    /* Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(45, 35, 30, 0.55);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       z-index: 50;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.28s ease;
     }
 
     .modal-overlay.active {
@@ -312,19 +426,19 @@
       pointer-events: auto;
     }
 
+    /* Gezogener Gutschein */
     .voucher-card {
-      background: linear-gradient(145deg, #fffbeb, #fef3c7);
-      color: #1e293b;
+      background: linear-gradient(160deg, #ffffff 0%, #fffbeb 100%);
+      color: var(--text-main);
       width: 100%;
-      max-width: 340px;
-      border-radius: 24px;
-      padding: 28px 22px;
+      max-width: 350px;
+      border-radius: 26px;
+      padding: 26px 22px;
       text-align: center;
-      border: 3px dashed #d97706;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
-      transform: scale(0.75) translateY(20px);
+      border: 3px dashed var(--brass-mid);
+      box-shadow: 0 24px 48px rgba(45, 35, 30, 0.35);
+      transform: scale(0.78) translateY(18px);
       transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      position: relative;
     }
 
     .modal-overlay.active .voucher-card {
@@ -333,124 +447,221 @@
 
     .voucher-badge {
       display: inline-block;
-      background: #d97706;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #fff;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      padding: 5px 12px;
+      padding: 5px 14px;
       border-radius: 99px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .voucher-icon {
-      font-size: 3.4rem;
-      margin-bottom: 10px;
+      font-size: 3.5rem;
       display: block;
+      margin-bottom: 8px;
     }
 
     .voucher-title {
       font-size: 1.65rem;
       font-weight: 800;
-      color: #0f172a;
-      line-height: 1.25;
-      margin-bottom: 10px;
+      color: var(--text-main);
+      line-height: 1.2;
+      margin-bottom: 6px;
     }
 
-    .voucher-sub {
-      font-size: 0.9rem;
-      color: #475569;
-      margin-bottom: 22px;
+    .voucher-time {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
     }
 
-    .btn-claim {
+    .btn-keep {
       width: 100%;
-      background: #0f172a;
+      background: linear-gradient(135deg, #10b981, #059669);
       color: #fff;
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 800;
       border: none;
       border-radius: 14px;
       padding: 14px;
       cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+      margin-bottom: 10px;
     }
 
-    /* Historie Drawer */
+    .btn-reroll {
+      width: 100%;
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      font-size: 0.83rem;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 11px 10px;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    .btn-reroll span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* Verlaufs-Modal */
     .history-card {
-      background: var(--bg-card);
+      background: #fffdf9;
       color: var(--text-main);
       width: 100%;
-      max-width: 360px;
-      max-height: 75dvh;
+      max-width: 370px;
+      max-height: 78dvh;
       border-radius: 24px;
       padding: 22px;
       display: flex;
       flex-direction: column;
-      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 24px 48px rgba(45, 35, 30, 0.3);
+      border: 1px solid rgba(217, 155, 38, 0.3);
     }
 
-    .history-card h2 {
-      font-size: 1.2rem;
-      margin-bottom: 12px;
+    .history-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(154, 103, 8, 0.15);
+    }
+
+    .history-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .history-count {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      background: #fef3c7;
+      padding: 4px 10px;
+      border-radius: 99px;
     }
 
     .history-list {
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 16px;
+      padding-right: 2px;
     }
 
     .history-item {
-      background: rgba(255, 255, 255, 0.05);
+      background: #fff;
+      border: 1px solid rgba(154, 103, 8, 0.18);
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      font-size: 0.95rem;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(92, 58, 46, 0.05);
+    }
+
+    .history-item-icon {
+      font-size: 1.75rem;
+      flex-shrink: 0;
+    }
+
+    .history-item-info {
+      flex: 1;
+    }
+
+    .history-item-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .history-item-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .reroll-tag {
+      display: inline-block;
+      background: #ffe4e6;
+      color: #be123c;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-top: 4px;
     }
 
     .empty-msg {
-      color: var(--text-muted);
       text-align: center;
-      padding: 24px 0;
+      color: var(--text-muted);
+      padding: 28px 10px;
       font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .btn-close {
+      width: 100%;
+      background: var(--text-main);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
 
+  <canvas id="confetti-canvas"></canvas>
+
   <header>
-    <h1>🎟️ Gutschein-Lostrommel</h1>
-    <p class="counter">Noch <span id="remaining-count">14</span> von 14 Losen in der Trommel</p>
+    <h1>🎟️ Unsere Lostrommel</h1>
+    <p class="subtitle">Noch <strong id="remaining-count">14</strong> von 14 Gutscheinen in der Trommel</p>
+    <div class="status-pill" id="status-pill">Prüfe Ziehung...</div>
   </header>
 
   <main class="stage">
-    <div class="drum-wrapper" id="drum-wrapper">
+    <div class="drum-assembly" id="drum-assembly">
+      <div class="floor-shadow"></div>
+      <div class="pillar left"></div>
+      <div class="pillar right"></div>
+
       <div class="drum">
         <div class="tickets-container" id="tickets-container"></div>
-        <div class="drum-bars"></div>
+        <div class="drum-cage"></div>
+        <div class="glass-glare"></div>
       </div>
-      <div class="hub"></div>
+
+      <div class="center-axle"></div>
       <div class="crank-arm">
-        <div class="crank-handle"></div>
+        <div class="crank-knob"></div>
       </div>
-      <div class="stand"></div>
+      <div class="wood-base"></div>
     </div>
   </main>
 
   <section class="controls">
     <button class="btn-spin" id="spin-btn">🎡 Kurbel drehen & Los ziehen</button>
-    <div class="secondary-actions">
-      <button class="btn-secondary" id="history-btn">📜 Gezogene Lose (<span id="drawn-count">0</span>)</button>
-      <button class="btn-secondary" id="reset-btn">🔄 Neu füllen</button>
+    <div class="secondary-row">
+      <button class="btn-sec" id="history-btn">📜 Verlauf (<span id="drawn-count">0</span>)</button>
+      <button class="btn-sec" id="reset-btn">🔄 Neu füllen</button>
+    </div>
+    <div class="test-bar">
+      <button class="btn-test" id="test-toggle-btn">🛠️ Test-Modus: AUS (Wochenend-Sperre aktiv)</button>
     </div>
   </section>
 
@@ -460,20 +671,25 @@
       <span class="voucher-badge">✨ Gutschein gezogen ✨</span>
       <span class="voucher-icon" id="voucher-icon">🎁</span>
       <div class="voucher-title" id="voucher-title">Gutschein</div>
-      <p class="voucher-sub">Einlösbar wann immer du möchtest!</p>
-      <button class="btn-claim" id="close-result-btn">Einlösen & behalten</button>
+      <div class="voucher-time" id="voucher-time">Gezogen am ...</div>
+
+      <button class="btn-keep" id="keep-btn">✅ Behalten & einlösen</button>
+      <button class="btn-reroll" id="reroll-btn">
+        🔄 Gefällt nicht? Nochmal ziehen
+        <span>Achtung: Nächste Woche (Fr–So) wird dann übersprungen!</span>
+      </button>
     </div>
   </div>
 
-  <!-- Historie-Modal -->
+  <!-- Verlaufs-Modal -->
   <div class="modal-overlay" id="history-modal">
     <div class="history-card">
-      <h2>
-        <span>Gezogene Gutscheine</span>
-        <span style="font-size: 0.85rem; color: var(--gold-light);" id="history-badge">0 / 14</span>
-      </h2>
+      <div class="history-header">
+        <h2>📜 Ziehungs-Verlauf</h2>
+        <span class="history-count" id="history-badge">0 / 14</span>
+      </div>
       <div class="history-list" id="history-list"></div>
-      <button class="btn-claim" style="background: var(--gold); color: #0f172a;" id="close-history-btn">Schließen</button>
+      <button class="btn-close" id="close-history-btn">Schließen</button>
     </div>
   </div>
 
@@ -495,20 +711,34 @@
       { title: "Deeptalk", icon: "🌙" }
     ];
 
-    const STORAGE_KEY = "lostrommel_drawn_v1";
-    let drawnIndices = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let isSpinning = false;
+    const STORAGE_KEY = "sinem_tombola_state_v2";
 
-    const drumWrapper = document.getElementById("drum-wrapper");
+    // Zustand laden:
+    // history: [{ index, timestamp, rerolled }]
+    // lockedUntilMondayMs: Timestamp bis wann gesperrt ist (inkl. Strafwoche bei Re-Roll)
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      history: [],
+      lockedUntilMondayMs: 0
+    };
+
+    let isSpinning = false;
+    let testMode = false;
+    let currentPendingDraw = null; // Speichert aktuellen Zug, falls Re-Roll geklickt wird
+
+    // DOM Elemente
+    const drumAssembly = document.getElementById("drum-assembly");
     const ticketsContainer = document.getElementById("tickets-container");
     const spinBtn = document.getElementById("spin-btn");
     const remainingCountEl = document.getElementById("remaining-count");
     const drawnCountEl = document.getElementById("drawn-count");
+    const statusPill = document.getElementById("status-pill");
 
     const resultModal = document.getElementById("result-modal");
     const voucherIconEl = document.getElementById("voucher-icon");
     const voucherTitleEl = document.getElementById("voucher-title");
-    const closeResultBtn = document.getElementById("close-result-btn");
+    const voucherTimeEl = document.getElementById("voucher-time");
+    const keepBtn = document.getElementById("keep-btn");
+    const rerollBtn = document.getElementById("reroll-btn");
 
     const historyBtn = document.getElementById("history-btn");
     const historyModal = document.getElementById("history-modal");
@@ -516,148 +746,69 @@
     const historyBadge = document.getElementById("history-badge");
     const closeHistoryBtn = document.getElementById("close-history-btn");
     const resetBtn = document.getElementById("reset-btn");
+    const testToggleBtn = document.getElementById("test-toggle-btn");
 
-    // Kurzer Klick-Sound via Web Audio API (ohne externe Dateien)
-    function playTickSound() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(520, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.04);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.04);
-      } catch (e) {}
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function playWinSound() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const notes = [523.25, 659.25, 783.99, 1046.50];
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
-          gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.08);
-          osc.stop(ctx.currentTime + i * 0.08 + 0.35);
-        });
-      } catch (e) {}
+    // Berechnet den nächsten Montag 00:00 Uhr (plus optional extra Wochen bei Straf-Re-Roll)
+    function getUpcomingMondayMidnight(extraWeeks = 0) {
+      const now = new Date();
+      const day = now.getDay(); // 0 = So, 1 = Mo, ..., 5 = Fr, 6 = Sa
+      const daysUntilNextMonday = day === 0 ? 1 : (8 - day);
+      const target = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + daysUntilNextMonday + extraWeeks * 7,
+        0, 0, 0, 0
+      );
+      return target.getTime();
     }
 
-    function renderDrumTickets() {
-      ticketsContainer.innerHTML = "";
-      const remaining = ALL_VOUCHERS.length - drawnIndices.length;
-      remainingCountEl.textContent = remaining;
-      drawnCountEl.textContent = drawnIndices.length;
+    // Prüft ob aktuell Freitag (5), Samstag (6) oder Sonntag (0) ist
+    function isWeekendWindow() {
+      const day = new Date().getDay();
+      return day === 5 || day === 6 || day === 0;
+    }
 
-      if (remaining === 0) {
-        spinBtn.disabled = true;
-        spinBtn.textContent = "Alle Lose gezogen 🎉";
-      } else {
-        spinBtn.disabled = false;
-        spinBtn.textContent = "🎡 Kurbel drehen & Los ziehen";
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleDateString("de-DE", {
+        weekday: "short",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }) + " um " + d.toLocaleTimeString("de-DE", {
+        hour: "2-digit",
+        minute: "2-digit"
+      }) + " Uhr";
+    }
+
+    function formatShortDate(ts) {
+      return new Date(ts).toLocaleDateString("de-DE", {
+        weekday: "long",
+        day: "2-digit",
+        month: "2-digit"
+      });
+    }
+
+    // Prüft ob aktuell gezogen werden darf
+    function getDrawEligibility() {
+      const drawnIndices = state.history.map(h => h.index);
+      if (drawnIndices.length >= ALL_VOUCHERS.length) {
+        return { allowed: false, reason: "Alle 14 Lose wurden gezogen! 🎉", pillClass: "ready" };
       }
 
-      // Visuelle Zettel in der unteren Hälfte der Trommel platzieren
-      for (let i = 0; i < remaining; i++) {
-        const ticket = document.createElement("div");
-        ticket.className = "mini-ticket";
-        const angle = (i / Math.max(remaining, 1)) * Math.PI;
-        const radius = 35 + (i % 3) * 18;
-        const x = 75 + Math.cos(angle) * radius;
-        const y = 95 + Math.sin(angle) * (radius * 0.65);
-        const rot = (i * 47) % 360;
-        ticket.style.left = `${x}px`;
-        ticket.style.top = `${y}px`;
-        ticket.style.transform = `rotate(${rot}deg)`;
-        ticketsContainer.appendChild(ticket);
+      if (testMode) {
+        return { allowed: true, reason: "🛠️ Test-Modus aktiv: Ziehung jederzeit möglich", pillClass: "ready" };
       }
-    }
 
-    function spinAndDraw() {
-      if (isSpinning) return;
-
-      const availableIndices = ALL_VOUCHERS
-        .map((_, idx) => idx)
-        .filter(idx => !drawnIndices.includes(idx));
-
-      if (availableIndices.length === 0) return;
-
-      isSpinning = true;
-      spinBtn.disabled = true;
-      drumWrapper.classList.add("spinning");
-
-      // Rattern der Trommel während des Drehens
-      let ticks = 0;
-      const tickInterval = setInterval(() => {
-        playTickSound();
-        ticks++;
-        if (ticks > 14) clearInterval(tickInterval);
-      }, 110);
-
-      setTimeout(() => {
-        drumWrapper.classList.remove("spinning");
-
-        // Zufälliges Los auswählen
-        const randomPick = availableIndices[Math.floor(Math.random() * availableIndices.length)];
-        drawnIndices.push(randomPick);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(drawnIndices));
-
-        const selected = ALL_VOUCHERS[randomPick];
-        voucherIconEl.textContent = selected.icon;
-        voucherTitleEl.textContent = selected.title;
-
-        playWinSound();
-        renderDrumTickets();
-        resultModal.classList.add("active");
-        isSpinning = false;
-      }, 1850);
-    }
-
-    function openHistory() {
-      historyBadge.textContent = `${drawnIndices.length} / ${ALL_VOUCHERS.length}`;
-      if (drawnIndices.length === 0) {
-        historyList.innerHTML = `<div class="empty-msg">Noch keine Lose gezogen.<br>Dreh an der Kurbel!</div>`;
-      } else {
-        historyList.innerHTML = drawnIndices
-          .slice()
-          .reverse()
-          .map(idx => {
-            const item = ALL_VOUCHERS[idx];
-            return `<div class="history-item"><span>${item.icon}</span><span>${item.title}</span></div>`;
-          })
-          .join("");
-      }
-      historyModal.classList.add("active");
-    }
-
-    function resetDrum() {
-      if (drawnIndices.length === 0) return;
-      if (confirm("Alle 14 Lose wieder zurück in die Trommel legen?")) {
-        drawnIndices = [];
-        localStorage.removeItem(STORAGE_KEY);
-        renderDrumTickets();
-      }
-    }
-
-    spinBtn.addEventListener("click", spinAndDraw);
-    closeResultBtn.addEventListener("click", () => resultModal.classList.remove("active"));
-    historyBtn.addEventListener("click", openHistory);
-    closeHistoryBtn.addEventListener("click", () => historyModal.classList.remove("active"));
-    resetBtn.addEventListener("click", resetDrum);
-
-    // Initiales Rendern
-    renderDrumTickets();
-  </script>
-</body>
-</html>
+      const now = Date.now();
+      if (now < state.lockedUntilMondayMs) {
+        // Berechnen, wann das nächste gültige Wochenende startet (Freitag nach lockedUntilMondayMs)
+        const unlockMonday = new Date(state.lockedUntilMondayMs);
+        const nextFriday = new Date(unlockMonday.getTime() + 4 * 24 * 60 * 60 * 1000);
+        return {
+          allowed: false,
+          reason: `⏳ Schon gezogen! Nächste Ziehung
