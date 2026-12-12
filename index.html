@@ -10,16 +10,13 @@
   <meta name="apple-mobile-web-app-title" content="Lostrommel" />
   <meta name="theme-color" content="#fffaf3" />
 
-  <!-- App-Icon für iOS Home-Bildschirm -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23fef3c7'/><stop offset='100%' stop-color='%23fde68a'/></linearGradient></defs><rect width='180' height='180' rx='40' fill='url(%23g)'/><circle cx='90' cy='90' r='55' fill='none' stroke='%23d97706' stroke-width='8'/><text x='90' y='108' font-size='56' text-anchor='middle'>🎟️</text></svg>" />
-
   <title>Unsere Gutschein-Lostrommel</title>
 
   <style>
     :root {
       --bg-top: #fffaf3;
       --bg-bottom: #f6e6d5;
-      --card-bg: rgba(255, 255, 255, 0.9);
+      --card-bg: rgba(255, 255, 255, 0.92);
       --brass-light: #f6d365;
       --brass-mid: #d99b26;
       --brass-dark: #9a6708;
@@ -27,7 +24,7 @@
       --wood-dark: #5c3a2e;
       --text-main: #2d231e;
       --text-muted: #78665c;
-      --accent-gold: #d97706;
+      --star-gold: #f59e0b;
     }
 
     * {
@@ -58,6 +55,73 @@
       padding: calc(env(safe-area-inset-top, 16px) + 10px) 20px calc(env(safe-area-inset-bottom, 20px) + 12px);
     }
 
+    /* Jackpot Neon-Lichtrahmen */
+    .neon-frame {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .neon-frame.active {
+      opacity: 1;
+      animation: jackpotBorder 0.45s linear infinite;
+    }
+
+    @keyframes jackpotBorder {
+      0% {
+        box-shadow:
+          inset 0 0 22px #ff007f,
+          inset 0 0 48px #ff007f,
+          inset 0 0 10px #ffffff;
+        border: 5px solid #ff4da6;
+      }
+      33% {
+        box-shadow:
+          inset 0 0 22px #ffbe0b,
+          inset 0 0 48px #fb5607,
+          inset 0 0 10px #ffffff;
+        border: 5px solid #ffd166;
+      }
+      66% {
+        box-shadow:
+          inset 0 0 22px #00f5d4,
+          inset 0 0 48px #00bbf9,
+          inset 0 0 10px #ffffff;
+        border: 5px solid #72efdd;
+      }
+      100% {
+        box-shadow:
+          inset 0 0 22px #ff007f,
+          inset 0 0 48px #ff007f,
+          inset 0 0 10px #ffffff;
+        border: 5px solid #ff4da6;
+      }
+    }
+
+    .neon-bulbs {
+      position: fixed;
+      inset: 6px;
+      border-radius: 28px;
+      border: 4px dotted #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 91;
+    }
+
+    .neon-frame.active + .neon-bulbs {
+      opacity: 1;
+      animation: bulbFlash 0.3s steps(2) infinite;
+    }
+
+    @keyframes bulbFlash {
+      0%   { border-color: #ffbe0b; filter: drop-shadow(0 0 8px #ffbe0b); }
+      50%  { border-color: #ff007f; filter: drop-shadow(0 0 8px #ff007f); }
+      100% { border-color: #00f5d4; filter: drop-shadow(0 0 8px #00f5d4); }
+    }
+
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -76,10 +140,39 @@
     }
 
     h1 {
-      font-size: 1.75rem;
+      font-size: 1.7rem;
       font-weight: 800;
       letter-spacing: -0.4px;
       color: var(--text-main);
+    }
+
+    .crank-hint {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--brass-dark);
+      background: rgba(255, 255, 255, 0.75);
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 99px;
+      border: 1px solid rgba(217, 155, 38, 0.3);
+    }
+
+    .progress-wrap {
+      width: 180px;
+      height: 8px;
+      background: rgba(92, 58, 46, 0.14);
+      border-radius: 99px;
+      margin: 8px auto 0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #e11d48);
+      border-radius: 99px;
+      transition: width 0.06s linear;
     }
 
     /* Realistische 3D Lostrommel Bühne */
@@ -95,8 +188,8 @@
 
     .drum-assembly {
       position: relative;
-      width: 280px;
-      height: 270px;
+      width: 310px;
+      height: 300px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -104,9 +197,9 @@
 
     .floor-shadow {
       position: absolute;
-      bottom: 4px;
-      width: 220px;
-      height: 22px;
+      bottom: 6px;
+      width: 230px;
+      height: 24px;
       background: radial-gradient(ellipse at center, rgba(92, 58, 46, 0.28) 0%, rgba(92, 58, 46, 0) 75%);
       border-radius: 50%;
       z-index: 0;
@@ -114,9 +207,9 @@
 
     .wood-base {
       position: absolute;
-      bottom: 12px;
-      width: 196px;
-      height: 22px;
+      bottom: 14px;
+      width: 204px;
+      height: 24px;
       background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
       border-radius: 8px 8px 12px 12px;
       box-shadow: 0 6px 14px rgba(45, 35, 30, 0.25), inset 0 2px 2px rgba(255,255,255,0.25);
@@ -136,25 +229,25 @@
 
     .pillar {
       position: absolute;
-      bottom: 30px;
+      bottom: 34px;
       width: 12px;
-      height: 132px;
+      height: 140px;
       background: linear-gradient(90deg, var(--brass-dark), var(--brass-light), var(--brass-dark));
       border-radius: 6px;
       z-index: 1;
       box-shadow: 0 4px 10px rgba(0,0,0,0.15);
     }
 
-    .pillar.left { left: 32px; transform: rotate(-7deg); }
-    .pillar.right { right: 32px; transform: rotate(7deg); }
+    .pillar.left { left: 42px; transform: rotate(-7deg); }
+    .pillar.right { right: 42px; transform: rotate(7deg); }
 
     .drum {
       position: relative;
-      width: 216px;
-      height: 216px;
+      width: 224px;
+      height: 224px;
       border-radius: 50%;
       background:
-        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.25) 38%, rgba(246, 211, 101, 0.15) 75%, rgba(154, 103, 8, 0.25) 100%);
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.25) 38%, rgba(246, 211, 101, 0.15) 75%, rgba(154, 103, 8, 0.25) 100%);
       border: 8px solid var(--brass-mid);
       box-shadow:
         inset 0 0 0 3px var(--brass-light),
@@ -163,6 +256,7 @@
         0 16px 32px rgba(92, 58, 46, 0.22);
       z-index: 3;
       overflow: hidden;
+      will-change: transform;
     }
 
     .drum-cage {
@@ -170,10 +264,10 @@
       inset: 0;
       border-radius: 50%;
       background:
-        linear-gradient(0deg, transparent 48%, rgba(217, 155, 38, 0.35) 49.5%, rgba(217, 155, 38, 0.35) 50.5%, transparent 52%),
-        linear-gradient(90deg, transparent 48%, rgba(217, 155, 38, 0.35) 49.5%, rgba(217, 155, 38, 0.35) 50.5%, transparent 52%),
-        linear-gradient(45deg, transparent 48.5%, rgba(217, 155, 38, 0.22) 49.7%, rgba(217, 155, 38, 0.22) 50.3%, transparent 51.5%),
-        linear-gradient(-45deg, transparent 48.5%, rgba(217, 155, 38, 0.22) 49.7%, rgba(217, 155, 38, 0.22) 50.3%, transparent 51.5%);
+        linear-gradient(0deg, transparent 48.5%, rgba(217, 155, 38, 0.35) 49.6%, rgba(217, 155, 38, 0.35) 50.4%, transparent 51.5%),
+        linear-gradient(90deg, transparent 48.5%, rgba(217, 155, 38, 0.35) 49.6%, rgba(217, 155, 38, 0.35) 50.4%, transparent 51.5%),
+        linear-gradient(45deg, transparent 48.8%, rgba(217, 155, 38, 0.22) 49.8%, rgba(217, 155, 38, 0.22) 50.2%, transparent 51.2%),
+        linear-gradient(-45deg, transparent 48.8%, rgba(217, 155, 38, 0.22) 49.8%, rgba(217, 155, 38, 0.22) 50.2%, transparent 51.2%);
       pointer-events: none;
     }
 
@@ -181,169 +275,195 @@
       position: absolute;
       top: 14px;
       left: 26px;
-      width: 95px;
-      height: 48px;
+      width: 98px;
+      height: 50px;
       border-radius: 50%;
-      background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0));
+      background: linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255,255,255,0));
       transform: rotate(-28deg);
       pointer-events: none;
       z-index: 5;
     }
 
-    .tickets-container {
+    .balls-container {
       position: absolute;
       inset: 14px;
       border-radius: 50%;
       z-index: 2;
     }
 
-    .paper-lot {
+    .capsule-ball {
       position: absolute;
-      width: 36px;
-      height: 19px;
-      border-radius: 4px;
-      box-shadow: 0 3px 6px rgba(45, 35, 30, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      box-shadow:
+        inset -4px -5px 8px rgba(0, 0, 0, 0.25),
+        inset 4px 4px 7px rgba(255, 255, 255, 0.8),
+        0 3px 6px rgba(45, 35, 30, 0.25);
+      transition: transform 0.25s ease;
     }
 
-    .paper-lot::after {
+    .capsule-ball::after {
       content: "";
-      width: 80%;
+      position: absolute;
+      top: 50%;
+      left: 1px;
+      right: 1px;
       height: 2px;
-      background: rgba(0, 0, 0, 0.12);
-      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.55);
+      transform: translateY(-50%);
     }
 
-    .lot-cream { background: linear-gradient(135deg, #fffdf7, #f5e6c8); border: 1px solid #d6bc8b; }
-    .lot-rose  { background: linear-gradient(135deg, #ffe4e6, #fecdd3); border: 1px solid #fda4af; }
-    .lot-gold  { background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b; }
+    .ejected-ball {
+      position: absolute;
+      bottom: 24px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      z-index: 15;
+      opacity: 0;
+      transform: scale(0.2) translateY(-60px);
+      box-shadow:
+        inset -6px -7px 12px rgba(0, 0, 0, 0.3),
+        inset 6px 6px 10px rgba(255, 255, 255, 0.85),
+        0 10px 22px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    .ejected-ball.pop {
+      animation: ballDrop 0.65s cubic-bezier(0.22, 1.35, 0.45, 1) forwards;
+    }
+
+    @keyframes ballDrop {
+      0%   { opacity: 1; transform: scale(0.3) translateY(-65px) rotate(0deg); }
+      70%  { opacity: 1; transform: scale(1.15) translateY(14px) rotate(260deg); }
+      100% { opacity: 1; transform: scale(1) translateY(8px) rotate(360deg); }
+    }
+
+    /* Kurbel-Mechanismus */
+    .crank-pivot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      z-index: 10;
+    }
 
     .center-axle {
       position: absolute;
-      width: 30px;
-      height: 30px;
+      left: -17px;
+      top: -17px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #fff6d1, var(--brass-mid) 60%, var(--brass-dark));
       border: 2px solid var(--brass-dark);
       box-shadow: 0 3px 8px rgba(0,0,0,0.3);
-      z-index: 6;
+      pointer-events: none;
     }
 
     .crank-arm {
       position: absolute;
-      right: -6px;
-      top: 50%;
-      width: 54px;
-      height: 11px;
+      left: 0;
+      top: -7px;
+      width: 112px;
+      height: 14px;
       background: linear-gradient(180deg, var(--brass-light), var(--brass-mid), var(--brass-dark));
-      border-radius: 6px;
-      transform-origin: left center;
-      transform: translateY(-50%);
-      z-index: 5;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+      border-radius: 7px;
+      transform-origin: 0 7px;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.28);
+      cursor: grab;
+    }
+
+    .crank-handle-zone {
+      position: absolute;
+      right: -26px;
+      top: -25px;
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
     }
 
     .crank-knob {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fb7185, #e11d48 70%, #9f1239);
+      border: 3px solid #fff;
+      box-shadow: 0 6px 14px rgba(159, 18, 57, 0.45);
+      position: relative;
+      z-index: 2;
+    }
+
+    .crank-pulse {
       position: absolute;
-      right: -8px;
-      top: -12px;
-      width: 20px;
-      height: 34px;
-      background: linear-gradient(90deg, var(--wood-dark), var(--wood-light), var(--wood-dark));
-      border-radius: 10px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2.5px solid #e11d48;
+      animation: pulseRing 1.6s ease-out infinite;
+      pointer-events: none;
     }
 
-    @keyframes spinDrum {
-      0%   { transform: rotate(0deg); }
-      100% { transform: rotate(1080deg); }
+    @keyframes pulseRing {
+      0%   { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(1.45); opacity: 0; }
     }
 
-    @keyframes spinCrank {
-      0%   { transform: translateY(-50%) rotate(0deg); }
-      100% { transform: translateY(-50%) rotate(1080deg); }
-    }
-
-    @keyframes tumbleLot {
-      0%   { transform: translate(0, 0) rotate(0deg); }
-      25%  { transform: translate(28px, -42px) rotate(135deg); }
-      50%  { transform: translate(-34px, -18px) rotate(245deg); }
-      75%  { transform: translate(18px, 32px) rotate(320deg); }
-      100% { transform: translate(0, 0) rotate(360deg); }
-    }
-
-    .spinning .drum {
-      animation: spinDrum 1.9s cubic-bezier(0.22, 0.85, 0.3, 1);
-    }
-
-    .spinning .crank-arm {
-      animation: spinCrank 1.9s cubic-bezier(0.22, 0.85, 0.3, 1);
-    }
-
-    .spinning .paper-lot {
-      animation: tumbleLot 0.55s linear infinite;
-    }
-
-    /* Steuerungs-Bereich */
+    /* Footer Buttons */
     .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
       width: 100%;
-      max-width: 370px;
+      max-width: 380px;
       margin: 0 auto;
       z-index: 2;
       flex-shrink: 0;
+      display: flex;
+      gap: 10px;
     }
 
-    .btn-spin {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #ffffff;
-      font-size: 1.12rem;
-      font-weight: 800;
-      border: none;
-      border-radius: 16px;
-      padding: 16px 20px;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.32), inset 0 1px 1px rgba(255,255,255,0.4);
-      transition: transform 0.15s ease;
-    }
-
-    .btn-spin:active {
-      transform: scale(0.97);
-    }
-
-    .btn-history {
-      width: 100%;
+    .btn-footer {
+      flex: 1;
       background: var(--card-bg);
       color: var(--text-main);
-      border: 1px solid rgba(154, 103, 8, 0.22);
-      border-radius: 14px;
-      padding: 13px 14px;
-      font-size: 0.9rem;
-      font-weight: 700;
+      border: 1px solid rgba(154, 103, 8, 0.25);
+      border-radius: 15px;
+      padding: 13px 8px;
+      font-size: 0.85rem;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(92, 58, 46, 0.06);
+      box-shadow: 0 4px 12px rgba(92, 58, 46, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
 
-    .btn-history:active {
-      background: #fff;
+    .btn-footer.rate-btn {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #92400e;
+    }
+
+    .btn-footer:active {
+      transform: scale(0.97);
     }
 
     /* Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(45, 35, 30, 0.55);
+      background: rgba(30, 20, 15, 0.62);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 50;
+      z-index: 95;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.28s ease;
@@ -363,9 +483,9 @@
       border-radius: 26px;
       padding: 26px 22px;
       text-align: center;
-      border: 3px dashed var(--brass-mid);
-      box-shadow: 0 24px 48px rgba(45, 35, 30, 0.35);
-      transform: scale(0.78) translateY(18px);
+      border: 3px dashed #f59e0b;
+      box-shadow: 0 0 35px rgba(255, 190, 11, 0.55), 0 24px 48px rgba(0, 0, 0, 0.4);
+      transform: scale(0.75) translateY(20px);
       transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
@@ -375,9 +495,9 @@
 
     .voucher-badge {
       display: inline-block;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
+      background: linear-gradient(135deg, #ff007f, #f59e0b);
       color: #fff;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 800;
       letter-spacing: 0.8px;
       text-transform: uppercase;
@@ -387,7 +507,7 @@
     }
 
     .voucher-icon {
-      font-size: 3.5rem;
+      font-size: 3.6rem;
       display: block;
       margin-bottom: 8px;
     }
@@ -441,52 +561,54 @@
       margin-top: 2px;
     }
 
-    /* Verlaufs-Modal */
-    .history-card {
+    /* Verlaufs- & Bewertungs-Modal */
+    .sheet-card {
       background: #fffdf9;
       color: var(--text-main);
       width: 100%;
-      max-width: 370px;
-      max-height: 75dvh;
+      max-width: 380px;
+      max-height: 82dvh;
       border-radius: 24px;
-      padding: 22px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 24px 48px rgba(45, 35, 30, 0.3);
+      box-shadow: 0 24px 48px rgba(45, 35, 30, 0.35);
       border: 1px solid rgba(217, 155, 38, 0.3);
     }
 
-    .history-header {
+    .sheet-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid rgba(154, 103, 8, 0.15);
     }
 
-    .history-header h2 {
+    .sheet-header h2 {
       font-size: 1.15rem;
       font-weight: 800;
     }
 
     .btn-clear-history {
-      background: transparent;
-      border: none;
+      background: #ffe4e6;
+      border: 1px solid #fecdd3;
       color: #be123c;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
       cursor: pointer;
     }
 
-    .history-list {
+    .scroll-area {
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       padding-right: 2px;
     }
 
@@ -517,9 +639,21 @@
     }
 
     .history-item-meta {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
       margin-top: 3px;
+    }
+
+    .rating-pill {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-top: 5px;
+      margin-right: 4px;
     }
 
     .reroll-tag {
@@ -531,6 +665,187 @@
       padding: 2px 6px;
       border-radius: 6px;
       margin-top: 4px;
+    }
+
+    /* Tabs im Bewertungs-Modal */
+    .tabs {
+      display: flex;
+      background: rgba(154, 103, 8, 0.1);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--text-main);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    /* Sterne-Bewertungs-Box für letztes Los */
+    .rate-box {
+      background: linear-gradient(160deg, #fffbeb 0%, #fff 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.4);
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .rate-box-icon {
+      font-size: 2.8rem;
+      margin-bottom: 4px;
+    }
+
+    .rate-box-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .rate-box-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      margin-bottom: 14px;
+    }
+
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .star-btn {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 12px;
+      width: 48px;
+      height: 48px;
+      font-size: 1.65rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+    }
+
+    .star-btn.selected {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #f59e0b;
+      transform: scale(1.06);
+    }
+
+    .star-btn:active {
+      transform: scale(0.92);
+    }
+
+    .btn-save-rating {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .avg-banner {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(154, 103, 8, 0.2);
+      font-size: 0.82rem;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* Übersicht aller Gutscheine & deren Durchschnitte */
+    .voucher-stat-card {
+      background: #fff;
+      border: 1px solid rgba(154, 103, 8, 0.18);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+
+    .voucher-stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .voucher-stat-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .voucher-stat-name {
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .voucher-stat-count {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .voucher-stat-avg {
+      font-weight: 800;
+      font-size: 0.88rem;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 4px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .voucher-stat-avg.unrated {
+      background: #f1f5f9;
+      color: #64748b;
+      font-weight: 600;
+      font-size: 0.76rem;
+    }
+
+    .voucher-rating-logs {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(154, 103, 8, 0.12);
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .voucher-stat-card.expanded .voucher-rating-logs {
+      display: flex;
+    }
+
+    .rating-log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      background: #fffaf3;
+      padding: 5px 8px;
+      border-radius: 8px;
     }
 
     .empty-msg {
@@ -557,10 +872,18 @@
 </head>
 <body>
 
+  <!-- Jackpot Neon-Lichtrahmen -->
+  <div class="neon-frame" id="neon-frame"></div>
+  <div class="neon-bulbs"></div>
+
   <canvas id="confetti-canvas"></canvas>
 
   <header>
-    <h1>🎟️ Unsere Lostrommel</h1>
+    <h1>🎱 Unsere Lostrommel</h1>
+    <div class="crank-hint" id="crank-hint">👆 Greif den roten Griff & dreh die Kurbel!</div>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
   </header>
 
   <main class="stage">
@@ -569,82 +892,128 @@
       <div class="pillar left"></div>
       <div class="pillar right"></div>
 
-      <div class="drum">
-        <div class="tickets-container" id="tickets-container"></div>
+      <div class="drum" id="drum">
+        <div class="balls-container" id="balls-container"></div>
         <div class="drum-cage"></div>
         <div class="glass-glare"></div>
       </div>
 
-      <div class="center-axle"></div>
-      <div class="crank-arm">
-        <div class="crank-knob"></div>
+      <!-- Herausfallende Gewinn-Kugel -->
+      <div class="ejected-ball" id="ejected-ball"></div>
+
+      <!-- Kurbel-Mechanismus -->
+      <div class="crank-pivot" id="crank-pivot">
+        <div class="crank-arm" id="crank-arm">
+          <div class="crank-handle-zone" id="crank-handle">
+            <div class="crank-pulse" id="crank-pulse"></div>
+            <div class="crank-knob"></div>
+          </div>
+        </div>
+        <div class="center-axle"></div>
       </div>
+
       <div class="wood-base"></div>
     </div>
   </main>
 
   <section class="controls">
-    <button type="button" class="btn-spin" id="spin-btn">🎡 Kurbel drehen & Los ziehen</button>
-    <button type="button" class="btn-history" id="history-btn">📜 Verlauf (<span id="drawn-count">0</span>)</button>
+    <button type="button" class="btn-footer rate-btn" id="open-rate-btn">⭐ Letztes Los bewerten</button>
+    <button type="button" class="btn-footer" id="history-btn">📜 Verlauf (<span id="drawn-count">0</span>)</button>
   </section>
 
   <!-- Gewinn-Modal -->
   <div class="modal-overlay" id="result-modal">
     <div class="voucher-card">
-      <span class="voucher-badge">✨ Gutschein gezogen ✨</span>
+      <span class="voucher-badge">🎰 JACKPOT • KUGEL GEZOGEN 🎰</span>
       <span class="voucher-icon" id="voucher-icon">🎁</span>
       <div class="voucher-title" id="voucher-title">Gutschein</div>
       <div class="voucher-time" id="voucher-time">Gezogen am ...</div>
 
-      <button type="button" class="btn-keep" id="keep-btn">✅ Behalten & Los zurücklegen</button>
+      <button type="button" class="btn-keep" id="keep-btn">✅ Behalten</button>
       <button type="button" class="btn-reroll" id="reroll-btn">
         🔄 Neu ziehen (1 Woche Sperre)
-        <span>Dafür nächste Woche pausieren</span>
+        <span>Kugel zurücklegen & dafür nächste Woche pausieren</span>
       </button>
+    </div>
+  </div>
+
+  <!-- Bewertungs-Modal -->
+  <div class="modal-overlay" id="rating-modal">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h2>⭐ Gutschein-Bewertung</h2>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-last-btn">Letztes Los</button>
+        <button type="button" class="tab-btn" id="tab-all-btn">Alle & Durchschnitt</button>
+      </div>
+
+      <div class="scroll-area" id="rating-content"></div>
+
+      <button type="button" class="btn-close" id="close-rating-btn">Schließen</button>
     </div>
   </div>
 
   <!-- Verlaufs-Modal -->
   <div class="modal-overlay" id="history-modal">
-    <div class="history-card">
-      <div class="history-header">
+    <div class="sheet-card">
+      <div class="sheet-header">
         <h2>📜 Ziehungs-Verlauf</h2>
-        <button type="button" class="btn-clear-history" id="clear-history-btn">Löschen</button>
+        <button type="button" class="btn-clear-history" id="clear-history-btn">Zurücksetzen</button>
       </div>
-      <div class="history-list" id="history-list"></div>
+      <div class="scroll-area" id="history-list"></div>
       <button type="button" class="btn-close" id="close-history-btn">Schließen</button>
     </div>
   </div>
 
   <script>
     const ALL_VOUCHERS = [
-      { title: "Fußmassage", icon: "🦶" },
-      { title: "Nackenmassage", icon: "💆‍♂️" },
-      { title: "Körpermassage", icon: "✨" },
-      { title: "Kopfmassage", icon: "💆‍♀️" },
-      { title: "Heimkinoabend", icon: "🍿" },
-      { title: "Gemeinsam ins Bett", icon: "🛏️" },
-      { title: "Überraschungsdate", icon: "🥂" },
-      { title: "Spaziergang", icon: "🚶‍♂️" },
-      { title: "Zusammen Sport machen", icon: "💪" },
-      { title: "Recht haben Joker", icon: "👑" },
-      { title: "Handy weg Joker", icon: "📵" },
-      { title: "Shopping ohne Zeitlimit", icon: "🛍️" },
-      { title: "Blanko Gutschein", icon: "✍️" },
-      { title: "Deeptalk", icon: "🌙" }
+      { title: "Fußmassage", icon: "🦶", color: "radial-gradient(circle at 30% 30%, #fda4af, #e11d48)" },
+      { title: "Nackenmassage", icon: "💆‍♂️", color: "radial-gradient(circle at 30% 30%, #fde68a, #d97706)" },
+      { title: "Körpermassage", icon: "✨", color: "radial-gradient(circle at 30% 30%, #a7f3d0, #059669)" },
+      { title: "Kopfmassage", icon: "💆‍♀️", color: "radial-gradient(circle at 30% 30%, #bae6fd, #0284c7)" },
+      { title: "Heimkinoabend", icon: "🍿", color: "radial-gradient(circle at 30% 30%, #ddd6fe, #7c3aed)" },
+      { title: "Gemeinsam ins Bett", icon: "🛏️", color: "radial-gradient(circle at 30% 30%, #fbcfe8, #db2777)" },
+      { title: "Überraschungsdate", icon: "🥂", color: "radial-gradient(circle at 30% 30%, #fef08a, #ca8a04)" },
+      { title: "Spaziergang", icon: "🚶‍♂️", color: "radial-gradient(circle at 30% 30%, #bbf7d0, #16a34a)" },
+      { title: "Zusammen Sport machen", icon: "💪", color: "radial-gradient(circle at 30% 30%, #fed7aa, #ea580c)" },
+      { title: "Recht haben Joker", icon: "👑", color: "radial-gradient(circle at 30% 30%, #fde047, #eab308)" },
+      { title: "Handy weg Joker", icon: "📵", color: "radial-gradient(circle at 30% 30%, #c7d2fe, #4f46e5)" },
+      { title: "Shopping ohne Zeitlimit", icon: "🛍️", color: "radial-gradient(circle at 30% 30%, #f5d0fe, #c026d3)" },
+      { title: "Wünsch dir was", icon: "🌟", color: "radial-gradient(circle at 30% 30%, #99f6e4, #0d9488)" },
+      { title: "Deeptalk", icon: "🌙", color: "radial-gradient(circle at 30% 30%, #fecdd3, #be123c)" }
     ];
 
-    const STORAGE_KEY = "sinem_tombola_history_v4";
+    const STORAGE_KEY_HISTORY = "sinem_tombola_balls_v5";
+    const STORAGE_KEY_RATINGS = "sinem_tombola_ratings_v1";
+    const TARGET_ROTATION_DEG = 720;
 
-    let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let isSpinning = false;
-    let lastPickedIndex = null;
+    // history: [{ index, timestamp, rerolled, rating?: number, ratedAt?: number }]
+    let history = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
+    // ratingsByVoucher: { [voucherIndex]: [{ stars, ratedAt, drawnAt }] }
+    let ratingsByVoucher = JSON.parse(localStorage.getItem(STORAGE_KEY_RATINGS) || "{}");
 
-    const drumAssembly = document.getElementById("drum-assembly");
-    const ticketsContainer = document.getElementById("tickets-container");
-    const spinBtn = document.getElementById("spin-btn");
+    let isDragging = false;
+    let isRevealing = false;
+    let currentAngle = 0;
+    let totalTurned = 0;
+    let lastTickStep = 0;
+    let selectedStars = 0;
+    let activeRatingTab = "last";
+
+    const drumEl = document.getElementById("drum");
+    const ballsContainer = document.getElementById("balls-container");
+    const crankPivot = document.getElementById("crank-pivot");
+    const crankArm = document.getElementById("crank-arm");
+    const crankHandle = document.getElementById("crank-handle");
+    const crankPulse = document.getElementById("crank-pulse");
+    const crankHint = document.getElementById("crank-hint");
+    const progressFill = document.getElementById("progress-fill");
+    const ejectedBall = document.getElementById("ejected-ball");
+    const neonFrame = document.getElementById("neon-frame");
+
     const drawnCountEl = document.getElementById("drawn-count");
-
     const resultModal = document.getElementById("result-modal");
     const voucherIconEl = document.getElementById("voucher-icon");
     const voucherTitleEl = document.getElementById("voucher-title");
@@ -652,21 +1021,29 @@
     const keepBtn = document.getElementById("keep-btn");
     const rerollBtn = document.getElementById("reroll-btn");
 
+    const openRateBtn = document.getElementById("open-rate-btn");
+    const ratingModal = document.getElementById("rating-modal");
+    const tabLastBtn = document.getElementById("tab-last-btn");
+    const tabAllBtn = document.getElementById("tab-all-btn");
+    const ratingContent = document.getElementById("rating-content");
+    const closeRatingBtn = document.getElementById("close-rating-btn");
+
     const historyBtn = document.getElementById("history-btn");
     const historyModal = document.getElementById("history-modal");
     const historyList = document.getElementById("history-list");
     const closeHistoryBtn = document.getElementById("close-history-btn");
     const clearHistoryBtn = document.getElementById("clear-history-btn");
 
-    // Verhindert jegliches Verschieben / Scrollen des Hauptfensters auf iOS
+    // Verhindert Verschieben des Hauptfensters auf iOS
     document.addEventListener("touchmove", (e) => {
-      if (!e.target.closest(".history-list")) {
+      if (!e.target.closest(".scroll-area")) {
         e.preventDefault();
       }
     }, { passive: false });
 
-    function saveHistory() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    function saveAll() {
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+      localStorage.setItem(STORAGE_KEY_RATINGS, JSON.stringify(ratingsByVoucher));
     }
 
     function formatDateTime(ts) {
@@ -682,38 +1059,53 @@
       }) + " Uhr";
     }
 
+    function getVoucherAverage(voucherIdx) {
+      const list = ratingsByVoucher[voucherIdx] || [];
+      if (list.length === 0) return null;
+      const sum = list.reduce((acc, item) => acc + item.stars, 0);
+      return {
+        avg: (sum / list.length).toFixed(1).replace(".", ","),
+        count: list.length,
+        entries: list
+      };
+    }
+
+    function renderStarsText(count) {
+      return "★".repeat(count) + "☆".repeat(5 - count);
+    }
+
     function playTickSound() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(580, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(160, ctx.currentTime + 0.04);
+        osc.frequency.setValueAtTime(620, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 0.035);
         gain.gain.setValueAtTime(0.14, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.035);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.04);
+        osc.stop(ctx.currentTime + 0.035);
       } catch (e) {}
     }
 
-    function playFanfareSound() {
+    function playJackpotSound() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const notes = [523.25, 659.25, 783.99, 1046.50];
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
         notes.forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
-          gain.gain.setValueAtTime(0.16, ctx.currentTime + i * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.4);
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.075);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.075);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.075 + 0.45);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.08);
-          osc.stop(ctx.currentTime + i * 0.08 + 0.4);
+          osc.start(ctx.currentTime + i * 0.075);
+          osc.stop(ctx.currentTime + i * 0.075 + 0.45);
         });
       } catch (e) {}
     }
@@ -724,19 +1116,19 @@
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
 
-      const colors = ["#f59e0b", "#e11d48", "#10b981", "#3b82f6", "#ec4899", "#fbbf24", "#8b5cf6"];
+      const colors = ["#ff007f", "#ffbe0b", "#00f5d4", "#10b981", "#3b82f6", "#fb5607", "#8338ec"];
       const particles = [];
 
-      for (let i = 0; i < 140; i++) {
+      for (let i = 0; i < 160; i++) {
         particles.push({
-          x: canvas.width / 2 + (Math.random() - 0.5) * 80,
+          x: canvas.width / 2 + (Math.random() - 0.5) * 90,
           y: canvas.height * 0.45,
-          vx: (Math.random() - 0.5) * 16,
-          vy: (Math.random() - 0.85) * 18,
-          size: Math.random() * 8 + 5,
+          vx: (Math.random() - 0.5) * 18,
+          vy: (Math.random() - 0.88) * 20,
+          size: Math.random() * 9 + 5,
           color: colors[Math.floor(Math.random() * colors.length)],
           rotation: Math.random() * 360,
-          vRot: (Math.random() - 0.5) * 14,
+          vRot: (Math.random() - 0.5) * 15,
           gravity: 0.42,
           drag: 0.97
         });
@@ -766,7 +1158,7 @@
         });
 
         frame++;
-        if (active && frame < 180) {
+        if (active && frame < 190) {
           requestAnimationFrame(animate);
         } else {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -775,101 +1167,354 @@
       animate();
     }
 
-    function renderDrum() {
-      drawnCountEl.textContent = history.length;
+    function getAvailableIndices() {
+      const drawnIndices = history.map(h => h.index);
+      return ALL_VOUCHERS
+        .map((_, idx) => idx)
+        .filter(idx => !drawnIndices.includes(idx));
+    }
 
-      // Immer alle 14 Lose in der Trommel anzeigen
-      ticketsContainer.innerHTML = "";
-      const styles = ["lot-cream", "lot-rose", "lot-gold"];
-      const total = ALL_VOUCHERS.length;
-      for (let i = 0; i < total; i++) {
-        const lot = document.createElement("div");
-        lot.className = `paper-lot ${styles[i % styles.length]}`;
-        const angle = (i / total) * Math.PI;
-        const radius = 32 + (i % 3) * 19;
-        const x = 76 + Math.cos(angle) * radius;
-        const y = 96 + Math.sin(angle) * (radius * 0.65);
-        const rot = (i * 53) % 360;
-        lot.style.left = `${x}px`;
-        lot.style.top = `${y}px`;
-        lot.style.transform = `rotate(${rot}deg)`;
-        ticketsContainer.appendChild(lot);
+    function renderBalls() {
+      const available = getAvailableIndices();
+      drawnCountEl.textContent = history.length;
+      ballsContainer.innerHTML = "";
+
+      if (available.length === 0) {
+        crankHint.textContent = "🎉 Alle Kugeln gezogen! (Im Verlauf zurücksetzen)";
+        crankPulse.style.display = "none";
+      } else {
+        crankHint.textContent = "👆 Greif den roten Griff & dreh die Kurbel!";
+        crankPulse.style.display = "block";
+      }
+
+      available.forEach((voucherIdx, i) => {
+        const ball = document.createElement("div");
+        ball.className = "capsule-ball";
+        ball.style.background = ALL_VOUCHERS[voucherIdx].color;
+
+        const row = Math.floor(i / 5);
+        const col = i % 5;
+        const offsetX = 24 + col * 31 + (row % 2) * 10;
+        const offsetY = 136 - row * 26 + ((i * 7) % 6);
+
+        ball.style.left = `${offsetX}px`;
+        ball.style.top = `${offsetY}px`;
+        ballsContainer.appendChild(ball);
+      });
+    }
+
+    function agitateBalls(angleDeg) {
+      const rad = (angleDeg * Math.PI) / 180;
+      const balls = ballsContainer.querySelectorAll(".capsule-ball");
+      balls.forEach((ball, i) => {
+        const phase = i * 1.15;
+        const swirlX = Math.sin(rad * 1.4 + phase) * 22;
+        const swirlY = -Math.abs(Math.cos(rad * 1.2 + phase)) * 45;
+        ball.style.transform = `translate(${swirlX}px, ${swirlY}px) rotate(${angleDeg + i * 40}deg)`;
+      });
+    }
+
+    function getPointerAngle(clientX, clientY) {
+      const rect = crankPivot.getBoundingClientRect();
+      const dx = clientX - rect.left;
+      const dy = clientY - rect.top;
+      return (Math.atan2(dy, dx) * 180) / Math.PI;
+    }
+
+    function startDrag(clientX, clientY) {
+      if (isRevealing) return;
+      const available = getAvailableIndices();
+      if (available.length === 0) {
+        alert("Alle 14 Kugeln wurden bereits gezogen! Öffne den Verlauf und tippe auf 'Zurücksetzen', um alle Kugeln wieder in die Trommel zu legen.");
+        return;
+      }
+      isDragging = true;
+      currentAngle = getPointerAngle(clientX, clientY);
+      crankPulse.style.display = "none";
+      crankHint.textContent = "🎡 Weiterdrehen...";
+    }
+
+    function moveDrag(clientX, clientY) {
+      if (!isDragging || isRevealing) return;
+
+      const newAngle = getPointerAngle(clientX, clientY);
+      let delta = newAngle - currentAngle;
+
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+
+      currentAngle = newAngle;
+      totalTurned += Math.abs(delta);
+
+      crankArm.style.transform = `rotate(${newAngle}deg)`;
+      drumEl.style.transform = `rotate(${totalTurned}deg)`;
+      agitateBalls(totalTurned);
+
+      const progress = Math.min(100, (totalTurned / TARGET_ROTATION_DEG) * 100);
+      progressFill.style.width = `${progress}%`;
+
+      const tickStep = Math.floor(totalTurned / 35);
+      if (tickStep > lastTickStep) {
+        lastTickStep = tickStep;
+        playTickSound();
+      }
+
+      if (totalTurned >= TARGET_ROTATION_DEG) {
+        isDragging = false;
+        triggerBallDrop(false);
       }
     }
 
-    function performDraw(isReroll = false) {
-      if (isSpinning) return;
+    function endDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      if (totalTurned < TARGET_ROTATION_DEG && !isRevealing) {
+        crankHint.textContent = "👆 Weiterdrehen bis der Balken voll ist!";
+      }
+    }
 
-      isSpinning = true;
+    crankHandle.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      startDrag(t.clientX, t.clientY);
+    }, { passive: false });
+
+    window.addEventListener("touchmove", (e) => {
+      if (!isDragging) return;
+      const t = e.touches[0];
+      moveDrag(t.clientX, t.clientY);
+    }, { passive: false });
+
+    window.addEventListener("touchend", endDrag);
+
+    crankHandle.addEventListener("mousedown", (e) => {
+      startDrag(e.clientX, e.clientY);
+    });
+    window.addEventListener("mousemove", (e) => {
+      moveDrag(e.clientX, e.clientY);
+    });
+    window.addEventListener("mouseup", endDrag);
+
+    function triggerBallDrop(isReroll = false, excludedIdx = null) {
+      const available = getAvailableIndices();
+      if (available.length === 0) return;
+
+      isRevealing = true;
       resultModal.classList.remove("active");
-      drumAssembly.classList.add("spinning");
 
-      let ticks = 0;
-      const tickInterval = setInterval(() => {
-        playTickSound();
-        ticks++;
-        if (ticks > 15) clearInterval(tickInterval);
-      }, 110);
+      let pool = available;
+      if (isReroll && excludedIdx !== null && available.length > 1) {
+        pool = available.filter(idx => idx !== excludedIdx);
+      }
+
+      const pickedIndex = pool[Math.floor(Math.random() * pool.length)];
+      const voucher = ALL_VOUCHERS[pickedIndex];
+      const nowTs = Date.now();
+
+      ejectedBall.style.background = voucher.color;
+      ejectedBall.classList.remove("pop");
+      void ejectedBall.offsetWidth;
+      ejectedBall.classList.add("pop");
 
       setTimeout(() => {
-        drumAssembly.classList.remove("spinning");
-
-        // Alle 14 Lose sind immer im Topf (bei Neu ziehen nicht zweimal direkt hintereinander dasselbe)
-        let pool = ALL_VOUCHERS.map((_, idx) => idx);
-        if (isReroll && lastPickedIndex !== null && pool.length > 1) {
-          pool = pool.filter(idx => idx !== lastPickedIndex);
-        }
-
-        const pickedIndex = pool[Math.floor(Math.random() * pool.length)];
-        const nowTs = Date.now();
-        lastPickedIndex = pickedIndex;
-
         history.push({
           index: pickedIndex,
           timestamp: nowTs,
-          rerolled: isReroll
+          rerolled: isReroll,
+          rating: null,
+          ratedAt: null
         });
-        saveHistory();
+        saveAll();
 
-        const voucher = ALL_VOUCHERS[pickedIndex];
         voucherIconEl.textContent = voucher.icon;
         voucherTitleEl.textContent = voucher.title;
         voucherTimeEl.textContent = "Gezogen am " + formatDateTime(nowTs);
 
-        rerollBtn.style.display = isReroll ? "none" : "block";
+        rerollBtn.style.display = (!isReroll && getAvailableIndices().length > 0) ? "block" : "none";
 
-        playFanfareSound();
+        neonFrame.classList.add("active");
+        playJackpotSound();
         launchConfetti();
-        renderDrum();
+
+        totalTurned = 0;
+        lastTickStep = 0;
+        progressFill.style.width = "0%";
+        renderBalls();
+
         resultModal.classList.add("active");
-        isSpinning = false;
-      }, 1950);
+        isRevealing = false;
+      }, 650);
+    }
+
+    function closeVoucherModal() {
+      resultModal.classList.remove("active");
+      neonFrame.classList.remove("active");
+      ejectedBall.classList.remove("pop");
     }
 
     function handleReroll() {
-      if (isSpinning) return;
-      // Vorheriges Los aus dem Verlauf ersetzen und neu ziehen
-      history.pop();
-      saveHistory();
-      performDraw(true);
+      if (isRevealing || history.length === 0) return;
+      const lastEntry = history.pop();
+      saveAll();
+      renderBalls();
+      closeVoucherModal();
+      setTimeout(() => {
+        triggerBallDrop(true, lastEntry.index);
+      }, 250);
     }
 
+    // --- BEWERTUNGSLOGIK ---
+    function openRatingModal(tab = "last") {
+      activeRatingTab = tab;
+      tabLastBtn.classList.toggle("active", tab === "last");
+      tabAllBtn.classList.toggle("active", tab === "all");
+
+      if (tab === "last") {
+        renderLastVoucherRating();
+      } else {
+        renderAllVouchersStats();
+      }
+      ratingModal.classList.add("active");
+    }
+
+    function renderLastVoucherRating() {
+      if (history.length === 0) {
+        ratingContent.innerHTML = `<div class="empty-msg">Du hast noch kein Los gezogen.<br>Dreh erst an der Kurbel, um dein letztes Los zu bewerten!</div>`;
+        return;
+      }
+
+      const lastEntry = history[history.length - 1];
+      const voucher = ALL_VOUCHERS[lastEntry.index];
+      const stats = getVoucherAverage(lastEntry.index);
+      selectedStars = lastEntry.rating || 0;
+
+      const starsHtml = [1, 2, 3, 4, 5].map(num => `
+        <button type="button" class="star-btn ${num <= selectedStars ? "selected" : ""}" data-star="${num}">★</button>
+      `).join("");
+
+      const avgText = stats
+        ? `Aktueller Durchschnitt für „${voucher.title}“: ⭐ ${stats.avg} / 5 (${stats.count} ${stats.count === 1 ? "Bewertung" : "Bewertungen"})`
+        : `Noch keine Gesamtbewertung für „${voucher.title}“ vorhanden`;
+
+      const alreadyRatedInfo = lastEntry.rating
+        ? `<div style="font-size:0.75rem; color:#059669; font-weight:700; margin-bottom:10px;">✅ Bewertet mit ${lastEntry.rating}/5 Sternen am ${formatDateTime(lastEntry.ratedAt)}</div>`
+        : "";
+
+      ratingContent.innerHTML = `
+        <div class="rate-box">
+          <div class="rate-box-icon">${voucher.icon}</div>
+          <div class="rate-box-title">${voucher.title}</div>
+          <div class="rate-box-sub">Gezogen am ${formatDateTime(lastEntry.timestamp)}</div>
+          ${alreadyRatedInfo}
+          <div class="stars-row" id="stars-row">${starsHtml}</div>
+          <button type="button" class="btn-save-rating" id="save-rating-btn">
+            ${lastEntry.rating ? "Bewertung aktualisieren" : "Bewertung speichern"}
+          </button>
+          <div class="avg-banner">${avgText}</div>
+        </div>
+      `;
+
+      document.querySelectorAll(".star-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedStars = Number(btn.dataset.star);
+          document.querySelectorAll(".star-btn").forEach(b => {
+            b.classList.toggle("selected", Number(b.dataset.star) <= selectedStars);
+          });
+        });
+      });
+
+      document.getElementById("save-rating-btn").addEventListener("click", () => {
+        if (selectedStars === 0) {
+          alert("Bitte tippe zuerst 1 bis 5 Sterne an!");
+          return;
+        }
+        const nowTs = Date.now();
+        if (!ratingsByVoucher[lastEntry.index]) {
+          ratingsByVoucher[lastEntry.index] = [];
+        }
+
+        // Wenn dieses gezogene Los schon bewertet wurde, bestehenden Eintrag aktualisieren, sonst neu anlegen
+        const existingIdx = ratingsByVoucher[lastEntry.index].findIndex(r => r.drawnAt === lastEntry.timestamp);
+        if (existingIdx >= 0) {
+          ratingsByVoucher[lastEntry.index][existingIdx] = {
+            stars: selectedStars,
+            ratedAt: nowTs,
+            drawnAt: lastEntry.timestamp
+          };
+        } else {
+          ratingsByVoucher[lastEntry.index].push({
+            stars: selectedStars,
+            ratedAt: nowTs,
+            drawnAt: lastEntry.timestamp
+          });
+        }
+
+        lastEntry.rating = selectedStars;
+        lastEntry.ratedAt = nowTs;
+        saveAll();
+        renderLastVoucherRating();
+      });
+    }
+
+    function renderAllVouchersStats() {
+      ratingContent.innerHTML = ALL_VOUCHERS.map((v, idx) => {
+        const stats = getVoucherAverage(idx);
+        const badgeHtml = stats
+          ? `<span class="voucher-stat-avg">⭐ ${stats.avg} (${stats.count}x)</span>`
+          : `<span class="voucher-stat-avg unrated">Noch unbewertet</span>`;
+
+        const logsHtml = stats
+          ? stats.entries.slice().reverse().map(log => `
+              <div class="rating-log-row">
+                <span style="color:#d97706; font-weight:800;">${renderStarsText(log.stars)} (${log.stars}/5)</span>
+                <span style="color:#78665c;">🕒 ${formatDateTime(log.ratedAt)}</span>
+              </div>
+            `).join("")
+          : `<div style="font-size:0.75rem; color:#78665c;">Dieses Los wurde bisher noch nicht bewertet.</div>`;
+
+        return `
+          <div class="voucher-stat-card" onclick="this.classList.toggle('expanded')">
+            <div class="voucher-stat-top">
+              <div class="voucher-stat-left">
+                <span style="font-size:1.5rem;">${v.icon}</span>
+                <div>
+                  <div class="voucher-stat-name">${v.title}</div>
+                  <div class="voucher-stat-count">${stats ? "Tippen für Einzel-Bewertungen ▼" : "0 Bewertungen"}</div>
+                </div>
+              </div>
+              ${badgeHtml}
+            </div>
+            <div class="voucher-rating-logs">${logsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- VERLAUF ---
     function openHistory() {
       if (history.length === 0) {
-        historyList.innerHTML = `<div class="empty-msg">Noch keine Lose gezogen.<br>Dreh an der Kurbel!</div>`;
+        historyList.innerHTML = `<div class="empty-msg">Noch keine Kugeln gezogen.<br>Dreh an der Kurbel!</div>`;
       } else {
         historyList.innerHTML = history
           .slice()
           .reverse()
           .map(entry => {
             const item = ALL_VOUCHERS[entry.index];
+            const stats = getVoucherAverage(entry.index);
+            const ratingInfo = entry.rating
+              ? `<span class="rating-pill">⭐ ${entry.rating}/5 ${stats ? `(Ø ${stats.avg})` : ""}</span>`
+              : `<span class="rating-pill" style="background:#f1f5f9; color:#64748b;">Unbewertet</span>`;
+
             return `
               <div class="history-item">
                 <div class="history-item-icon">${item.icon}</div>
                 <div class="history-item-info">
                   <div class="history-item-title">${item.title}</div>
                   <div class="history-item-meta">🕒 ${formatDateTime(entry.timestamp)}</div>
-                  ${entry.rerolled ? `<span class="reroll-tag">🔄 Neu gezogen (1 Woche Sperre)</span>` : ""}
+                  <div>
+                    ${ratingInfo}
+                    ${entry.rerolled ? `<span class="reroll-tag">🔄 Neu gezogen</span>` : ""}
+                  </div>
                 </div>
               </div>
             `;
@@ -881,22 +1526,28 @@
 
     function clearHistory() {
       if (history.length === 0) return;
-      if (confirm("Kompletten Ziehungs-Verlauf löschen?")) {
+      if (confirm("Ziehungs-Verlauf löschen und alle 14 Kugeln wieder zurück in die Trommel legen?\n\n(Die gespeicherten Durchschnitts-Bewertungen bleiben erhalten.)")) {
         history = [];
-        saveHistory();
-        renderDrum();
+        saveAll();
+        renderBalls();
         openHistory();
       }
     }
 
-    spinBtn.addEventListener("click", () => performDraw(false));
-    keepBtn.addEventListener("click", () => resultModal.classList.remove("active"));
+    keepBtn.addEventListener("click", closeVoucherModal);
     rerollBtn.addEventListener("click", handleReroll);
+
+    openRateBtn.addEventListener("click", () => openRatingModal("last"));
+    tabLastBtn.addEventListener("click", () => openRatingModal("last"));
+    tabAllBtn.addEventListener("click", () => openRatingModal("all"));
+    closeRatingBtn.addEventListener("click", () => ratingModal.classList.remove("active"));
+
     historyBtn.addEventListener("click", openHistory);
     closeHistoryBtn.addEventListener("click", () => historyModal.classList.remove("active"));
     clearHistoryBtn.addEventListener("click", clearHistory);
 
-    renderDrum();
+    // Initiales Rendern
+    renderBalls();
   </script>
 </body>
 </html>
