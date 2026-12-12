@@ -55,18 +55,17 @@
       padding: calc(env(safe-area-inset-top, 16px) + 10px) 20px calc(env(safe-area-inset-bottom, 20px) + 12px);
     }
 
-    /* Jackpot Neon-Lichtrahmen */
+    /* Jackpot Neon-Lichtrahmen (nur bei "Wünsch dir was" aktiv) */
     .neon-frame {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 90;
-      opacity: 0;
-      transition: opacity 0.25s ease;
+      display: none;
     }
 
     .neon-frame.active {
-      opacity: 1;
+      display: block;
       animation: jackpotBorder 0.45s linear infinite;
     }
 
@@ -106,13 +105,13 @@
       inset: 6px;
       border-radius: 28px;
       border: 4px dotted #fff;
-      opacity: 0;
       pointer-events: none;
       z-index: 91;
+      display: none;
     }
 
     .neon-frame.active + .neon-bulbs {
-      opacity: 1;
+      display: block;
       animation: bulbFlash 0.3s steps(2) infinite;
     }
 
@@ -483,10 +482,14 @@
       border-radius: 26px;
       padding: 26px 22px;
       text-align: center;
-      border: 3px dashed #f59e0b;
-      box-shadow: 0 0 35px rgba(255, 190, 11, 0.55), 0 24px 48px rgba(0, 0, 0, 0.4);
+      border: 3px dashed #d97706;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
       transform: scale(0.75) translateY(20px);
       transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .voucher-card.is-jackpot {
+      box-shadow: 0 0 35px rgba(255, 190, 11, 0.6), 0 24px 48px rgba(0, 0, 0, 0.4);
     }
 
     .modal-overlay.active .voucher-card {
@@ -495,7 +498,7 @@
 
     .voucher-badge {
       display: inline-block;
-      background: linear-gradient(135deg, #ff007f, #f59e0b);
+      background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #fff;
       font-size: 0.76rem;
       font-weight: 800;
@@ -504,6 +507,10 @@
       padding: 5px 14px;
       border-radius: 99px;
       margin-bottom: 12px;
+    }
+
+    .voucher-badge.jackpot-badge {
+      background: linear-gradient(135deg, #ff007f, #f59e0b);
     }
 
     .voucher-icon {
@@ -667,7 +674,6 @@
       margin-top: 4px;
     }
 
-    /* Tabs im Bewertungs-Modal */
     .tabs {
       display: flex;
       background: rgba(154, 103, 8, 0.1);
@@ -695,7 +701,6 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
 
-    /* Sterne-Bewertungs-Box für letztes Los */
     .rate-box {
       background: linear-gradient(160deg, #fffbeb 0%, #fff 100%);
       border: 1.5px solid rgba(245, 158, 11, 0.4);
@@ -776,7 +781,6 @@
       font-weight: 700;
     }
 
-    /* Übersicht aller Gutscheine & deren Durchschnitte */
     .voucher-stat-card {
       background: #fff;
       border: 1px solid rgba(154, 103, 8, 0.18);
@@ -872,7 +876,7 @@
 </head>
 <body>
 
-  <!-- Jackpot Neon-Lichtrahmen -->
+  <!-- Jackpot Neon-Lichtrahmen (leuchtet NUR bei "Wünsch dir was") -->
   <div class="neon-frame" id="neon-frame"></div>
   <div class="neon-bulbs"></div>
 
@@ -923,8 +927,8 @@
 
   <!-- Gewinn-Modal -->
   <div class="modal-overlay" id="result-modal">
-    <div class="voucher-card">
-      <span class="voucher-badge">🎰 JACKPOT • KUGEL GEZOGEN 🎰</span>
+    <div class="voucher-card" id="voucher-card">
+      <span class="voucher-badge" id="voucher-badge">✨ Gutschein gezogen ✨</span>
       <span class="voucher-icon" id="voucher-icon">🎁</span>
       <div class="voucher-title" id="voucher-title">Gutschein</div>
       <div class="voucher-time" id="voucher-time">Gezogen am ...</div>
@@ -981,7 +985,7 @@
       { title: "Recht haben Joker", icon: "👑", color: "radial-gradient(circle at 30% 30%, #fde047, #eab308)" },
       { title: "Handy weg Joker", icon: "📵", color: "radial-gradient(circle at 30% 30%, #c7d2fe, #4f46e5)" },
       { title: "Shopping ohne Zeitlimit", icon: "🛍️", color: "radial-gradient(circle at 30% 30%, #f5d0fe, #c026d3)" },
-      { title: "Wünsch dir was", icon: "🌟", color: "radial-gradient(circle at 30% 30%, #99f6e4, #0d9488)" },
+      { title: "Wünsch dir was", icon: "🌟", color: "radial-gradient(circle at 30% 30%, #99f6e4, #0d9488)", isJackpot: true },
       { title: "Deeptalk", icon: "🌙", color: "radial-gradient(circle at 30% 30%, #fecdd3, #be123c)" }
     ];
 
@@ -989,9 +993,7 @@
     const STORAGE_KEY_RATINGS = "sinem_tombola_ratings_v1";
     const TARGET_ROTATION_DEG = 720;
 
-    // history: [{ index, timestamp, rerolled, rating?: number, ratedAt?: number }]
     let history = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
-    // ratingsByVoucher: { [voucherIndex]: [{ stars, ratedAt, drawnAt }] }
     let ratingsByVoucher = JSON.parse(localStorage.getItem(STORAGE_KEY_RATINGS) || "{}");
 
     let isDragging = false;
@@ -1000,7 +1002,6 @@
     let totalTurned = 0;
     let lastTickStep = 0;
     let selectedStars = 0;
-    let activeRatingTab = "last";
 
     const drumEl = document.getElementById("drum");
     const ballsContainer = document.getElementById("balls-container");
@@ -1015,6 +1016,8 @@
 
     const drawnCountEl = document.getElementById("drawn-count");
     const resultModal = document.getElementById("result-modal");
+    const voucherCard = document.getElementById("voucher-card");
+    const voucherBadge = document.getElementById("voucher-badge");
     const voucherIconEl = document.getElementById("voucher-icon");
     const voucherTitleEl = document.getElementById("voucher-title");
     const voucherTimeEl = document.getElementById("voucher-time");
@@ -1034,7 +1037,6 @@
     const closeHistoryBtn = document.getElementById("close-history-btn");
     const clearHistoryBtn = document.getElementById("clear-history-btn");
 
-    // Verhindert Verschieben des Hauptfensters auf iOS
     document.addEventListener("touchmove", (e) => {
       if (!e.target.closest(".scroll-area")) {
         e.preventDefault();
@@ -1091,21 +1093,23 @@
       } catch (e) {}
     }
 
-    function playJackpotSound() {
+    function playWinSound(isJackpot) {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        const notes = isJackpot
+          ? [523.25, 659.25, 783.99, 1046.50, 1318.51]
+          : [523.25, 659.25, 783.99, 1046.50];
         notes.forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "sine";
           osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.075);
-          gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.075);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.075 + 0.45);
+          gain.gain.setValueAtTime(0.16, ctx.currentTime + i * 0.075);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.075 + 0.42);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(ctx.currentTime + i * 0.075);
-          osc.stop(ctx.currentTime + i * 0.075 + 0.45);
+          osc.stop(ctx.currentTime + i * 0.075 + 0.42);
         });
       } catch (e) {}
     }
@@ -1301,6 +1305,7 @@
 
       isRevealing = true;
       resultModal.classList.remove("active");
+      neonFrame.classList.remove("active");
 
       let pool = available;
       if (isReroll && excludedIdx !== null && available.length > 1) {
@@ -1310,6 +1315,7 @@
       const pickedIndex = pool[Math.floor(Math.random() * pool.length)];
       const voucher = ALL_VOUCHERS[pickedIndex];
       const nowTs = Date.now();
+      const isJackpot = Boolean(voucher.isJackpot);
 
       ejectedBall.style.background = voucher.color;
       ejectedBall.classList.remove("pop");
@@ -1330,10 +1336,22 @@
         voucherTitleEl.textContent = voucher.title;
         voucherTimeEl.textContent = "Gezogen am " + formatDateTime(nowTs);
 
+        // Jackpot-Neon & Jackpot-Text NUR bei "Wünsch dir was"
+        if (isJackpot) {
+          voucherBadge.textContent = "🎰 JACKPOT • WÜNSCH DIR WAS 🎰";
+          voucherBadge.classList.add("jackpot-badge");
+          voucherCard.classList.add("is-jackpot");
+          neonFrame.classList.add("active");
+        } else {
+          voucherBadge.textContent = "✨ Gutschein gezogen ✨";
+          voucherBadge.classList.remove("jackpot-badge");
+          voucherCard.classList.remove("is-jackpot");
+          neonFrame.classList.remove("active");
+        }
+
         rerollBtn.style.display = (!isReroll && getAvailableIndices().length > 0) ? "block" : "none";
 
-        neonFrame.classList.add("active");
-        playJackpotSound();
+        playWinSound(isJackpot);
         launchConfetti();
 
         totalTurned = 0;
@@ -1365,7 +1383,6 @@
 
     // --- BEWERTUNGSLOGIK ---
     function openRatingModal(tab = "last") {
-      activeRatingTab = tab;
       tabLastBtn.classList.toggle("active", tab === "last");
       tabAllBtn.classList.toggle("active", tab === "all");
 
@@ -1433,7 +1450,6 @@
           ratingsByVoucher[lastEntry.index] = [];
         }
 
-        // Wenn dieses gezogene Los schon bewertet wurde, bestehenden Eintrag aktualisieren, sonst neu anlegen
         const existingIdx = ratingsByVoucher[lastEntry.index].findIndex(r => r.drawnAt === lastEntry.timestamp);
         if (existingIdx >= 0) {
           ratingsByVoucher[lastEntry.index][existingIdx] = {
